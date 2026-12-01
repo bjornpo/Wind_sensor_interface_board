@@ -41,3 +41,7 @@ fp-info-cache
 
 # Local project settings
 *.kicad_prl
+
+
+#stuff not to be added to git
+background/
