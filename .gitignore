@@ -45,3 +45,6 @@ fp-info-cache
 
 #stuff not to be added to git
 background/
+# Python
+__pycache__/
+*.pyc
