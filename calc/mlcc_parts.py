@@ -11,14 +11,19 @@ price  : USD per piece at ~1k. INDICATIVE ONLY (not quoted from a
          distributor) - replace with real quotes; all cost results scale with it.
 area   : PCB area per part incl. pads and assembly spacing [mm^2].
 
-Leakage model (per capacitor) - an ASSUMPTION, no measured data was found:
-    I(V, T) = C_nom * V_r / tau(T) * (V / V_r) ** (1 + m)
+Leakage model (per capacitor):
+    I(V, T) = C_nom * V_r / tau(T) * (V / V_r) ** 3
     tau(T)  = tau25 / 10 ** ((T - 25) / DT_DECADE)
 tau25 is the insulation resistance x capacitance product (IR*C) at rated
 voltage and 25 °C. Datasheet minimum is only 50 ohm*F (Murata GRM, Samsung
-50 MOhm*uF, 1 min at rated voltage) or ~100-500 ohm*F (TDK); real parts are
-expected to be 1-3 decades better, especially well below rated voltage.
-=> MEASURE (see docs/forstudie.md, chapter 13).
+50 MOhm*uF, 1 min at rated voltage) or ~100-500 ohm*F (TDK).
+
+Calibration of level "lav": KYOCERA AVX, "Energy Storage Capacitor Technology
+Comparison and Selection", Table 6: 10 x 100 µF 6.3 V X5R 1206 charged to
+5.07 V dropped to 4.84 V after 0.5 h at 25 °C (=> ~3-4 nA per part including
+dielectric absorption) and to 2.90 V after 72 h. That corresponds to
+IR*C ~ 90 000 s in this model. The temperature dependence (DT_DECADE) is
+still an ASSUMPTION => measure at 65 °C (docs/forstudie.md, chapter 13).
 """
 from __future__ import annotations
 
@@ -27,29 +32,23 @@ import numpy as np
 DT_DECADE = 40.0      # °C per decade of leakage increase (assumed, typical BaTiO3)
 M_VOLT = 2.0          # extra voltage exponent: I ~ V^3 (field-enhanced conduction)
 
-# IR*C [s] at rated voltage, 25 °C, for the leakage corners used by capbank.py
-LEAK_TAU = {
-    "typ25": (10_000.0, 25.0),   # "middels" assumption
-    "hot80": (10_000.0, 80.0),
-    "low25": (100_000.0, 25.0),
-    "low80": (100_000.0, 80.0),
-    "high25": (1_000.0, 25.0),
-    "high80": (1_000.0, 80.0),
-    "spec25": (50.0, 25.0),      # datasheet minimum (paranoid bound)
+# IR*C [s] at rated voltage and 25 °C
+LEAK_LEVELS = {
+    "lav": 100_000.0,      # matches the KYOCERA AVX 25 °C measurement
+    "middels": 10_000.0,   # 10x worse (pessimistic)
+    "hoy": 1_000.0,        # 100x worse (paranoid)
 }
 
 PLACEMENT_COST = 0.01   # USD per placed part (assembly), used in cost/energy plots
 
 
-def leak_current(part, v, corner):
+def leak_current(part, v, level, temp=25.0):
     v = np.asarray(v, dtype=float)
-    if corner == "none":
+    if level == "none":
         return np.zeros_like(v)
-    tau25, temp = LEAK_TAU[corner]
-    tau = tau25 / 10 ** ((temp - 25.0) / DT_DECADE)
+    tau = LEAK_LEVELS[level] / 10 ** ((temp - 25.0) / DT_DECADE)
     vr = part["v_rated"]
-    m = 0.0 if corner.startswith("spec") else M_VOLT
-    return part["c_nom"] * vr / tau * (np.clip(v, 0, None) / vr) ** (1.0 + m)
+    return part["c_nom"] * vr / tau * (np.clip(v, 0, None) / vr) ** (1.0 + M_VOLT)
 
 
 def _cv(c_nom_uf, pts):

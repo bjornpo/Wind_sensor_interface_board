@@ -9,7 +9,7 @@ from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
 C_VIN = "#f6d7b0"     # only powered while the logger polls
 C_BANK = "#cfe0f5"    # energy storage
-C_AON = "#cdebd3"     # always-on 1.8 V domain
+C_AON = "#cdebd3"     # always-on 2.0 V domain
 C_EXT = "#e6e6e6"     # external / sensor
 EDGE = "#333333"
 
@@ -39,7 +39,7 @@ def main(path):
     ax.axis("off")
 
     # external terminals
-    box(ax, 0.1, 5.9, 1.5, 0.55, "VIN 9–16 V\n(kun ved avspørring)", C_EXT, fs=7.5)
+    box(ax, 0.1, 5.9, 1.5, 0.55, "VIN 9–28 V (avspørring\neller kontinuerlig)", C_EXT, fs=7.5)
     box(ax, 0.1, 5.15, 1.5, 0.45, "GND", C_EXT, fs=7.5)
     box(ax, 0.1, 3.9, 1.5, 0.55, "RS-485 A / B\n(Modbus RTU)", C_EXT, fs=7.5)
     box(ax, 0.1, 2.9, 1.5, 0.55, "SDI-12 DATA", C_EXT, fs=7.5)
@@ -47,25 +47,23 @@ def main(path):
     ax.text(0.85, 6.75, "Rekkeklemme\n(ekstern kabel)", ha="center", fontsize=8.5, fontweight="bold")
 
     # input protection and supplies (VIN domain)
-    box(ax, 2.1, 5.6, 1.9, 0.95, "Inngangsvern\nPTC + polaritet\n+ TVS (18–20 V)", C_VIN)
-    box(ax, 4.5, 6.15, 2.1, 0.7, "LDO 5,0 V\n(V_COMM, kommunikasjon)", C_VIN)
-    box(ax, 4.5, 5.0, 2.1, 0.85, "Lader: LDO ≈6,0 V\n+ R_lim 68–100 Ω\n+ lavlekkasjediode", C_VIN)
+    box(ax, 2.1, 5.6, 1.9, 0.95, "Inngangsvern\npolaritet + TVS\n(standoff ≥28 V)", C_VIN)
+    box(ax, 4.5, 6.15, 2.1, 0.7, "LDO 5,0 V, Iq ≈5 µA\n(V_COMM, kommunikasjon)", C_VIN)
+    box(ax, 4.5, 5.0, 2.1, 0.85, "Lader: 1 kΩ (2512)\n+ LDO 6,59 V\n+ lavlekkasjediode", C_VIN)
     arrow(ax, (1.6, 6.15), (2.1, 6.1))
     arrow(ax, (4.0, 6.2), (4.5, 6.45))
     arrow(ax, (4.0, 5.9), (4.5, 5.45))
 
     # bank + buck
-    box(ax, 7.1, 4.95, 1.9, 0.95, "MLCC-bank\nV_BANK ≈ 2–5,5 V\n(N × 16 V X5R 1210)", C_BANK, bold=True)
-    box(ax, 9.5, 4.95, 1.8, 0.95, "Nanopower buck\nTPS62840\nIq 60 nA → 1,8 V", C_BANK)
+    box(ax, 7.1, 4.95, 1.9, 0.95, "MLCC-bank\nV_BANK ≈ 2–6,2 V\n(≈30 × 47 µF/16 V)", C_BANK, bold=True)
+    box(ax, 9.5, 4.95, 1.8, 0.95, "Nanopower buck\nTPS62842\nIq 60 nA → 2,0 V", C_BANK)
     arrow(ax, (6.6, 5.42), (7.1, 5.42))
     arrow(ax, (9.0, 5.42), (9.5, 5.42))
-    box(ax, 7.1, 6.15, 1.9, 0.7, "Bryterstyrt spenningsdeler\n(måling av V_BANK)", C_AON, fs=7.5)
-    arrow(ax, (8.05, 5.9), (8.05, 6.15))
 
     # comm domain
-    box(ax, 2.1, 3.7, 1.9, 0.95, "RS-485 THVD2410V\n(±70 V feiltålende,\nVIO 1,8 V)", C_VIN)
-    box(ax, 2.1, 2.7, 1.9, 0.85, "SDI-12 (v1.4 vedl. A)\n510 Ω + zener + 510 Ω", C_VIN)
-    box(ax, 4.5, 2.9, 2.1, 1.6, "Nivåskift SDI-12\n2 × TXU0101 (Ioff)\n+ GPIO-styrt 1V8_COMM\n(VIO/VCCA)", C_VIN)
+    box(ax, 2.1, 3.7, 1.9, 0.95, "RS-485 MAX3471\n(1,6 µA mottak)\n+ PTC + TVS", C_VIN)
+    box(ax, 2.1, 2.7, 1.9, 0.85, "SDI-12 (v1.4 vedl. A)\n510 Ω + zener + 1 kΩ\n+ TVS ≥30 V", C_VIN)
+    box(ax, 4.5, 2.9, 2.1, 1.6, "Nivåskift 2,0 ↔ 5 V\nTXU0304 + 2 × TXU0101\n(Ioff, GPIO-styrt\nVIO_COMM)", C_VIN)
     arrow(ax, (1.6, 4.17), (2.1, 4.17), both=True)
     arrow(ax, (1.6, 3.17), (2.1, 3.12), both=True)
     arrow(ax, (4.0, 4.17), (4.5, 4.0), both=True)
@@ -77,20 +75,18 @@ def main(path):
 
     # MCU
     box(ax, 7.1, 1.6, 3.2, 2.95,
-        "STM32U0 (U073/U083)\nVDD 1,8 V, Stop 2 det meste av tiden\n\n"
+        "STM32L07x (alt. STM32U073, samme footprint)\nVDD 2,0 V, Stop det meste av tiden\n\n"
         "• LPTIM: frittløpende pulsteller\n• RTC/LSE 32,768 kHz: 4 Hz vekking\n"
-        "• ADC 12 bit: ratiometrisk potmeter\n• USART: RS-485 (HW DE)\n"
-        "• USART/LPUART: SDI-12 (invertert)\n• 40 kB SRAM: ringbuffer ≥ 12 min", C_AON, fs=8)
+        "• ADC 12 bit: ratiometrisk potmeter\n• LPUART1: RS-485 (vekker fra Stop 2)\n"
+        "• USART2: SDI-12 (invertert, EXTI-break)\n• 20 kB SRAM + 6 kB EEPROM", C_AON, fs=8)
     arrow(ax, (6.6, 3.7), (7.1, 3.7), both=True)
     ax.text(6.85, 3.45, "UART ×2", ha="center", fontsize=7)
-    arrow(ax, (10.4, 4.95), (9.6, 4.55), text="1,8 V", off=(0.35, -0.05))
-    arrow(ax, (8.05, 4.95), (8.05, 4.55), ls="--")
-    ax.text(8.15, 4.68, "ADC", fontsize=7)
+    arrow(ax, (10.4, 4.95), (9.6, 4.55), text="2,0 V", off=(0.35, -0.05))
     arrow(ax, (6.85, 4.75), (7.3, 4.55), ls="--")
-    ax.text(7.0, 4.25, "VIN-deteksjon\n(EXTI)", fontsize=6.5, ha="left")
+    ax.text(7.0, 4.25, "VIN-deteksjon\n(PG + deler, EXTI)", fontsize=6.5, ha="left")
 
     # sensor front-ends (always-on)
-    box(ax, 11.0, 2.75, 1.45, 1.6, "Hastighet:\nbias + diff.-\nklemming + RC\n→ nanopower-\nkomparator\n(hysterese)",
+    box(ax, 11.0, 2.75, 1.45, 1.6, "Hastighet:\nbias + diff.-\nklemming + RC\n→ TLV3691\n(75 nA, 17 mV\nhysterese)",
         C_AON, fs=7.5)
     box(ax, 11.0, 0.6, 1.45, 1.75, "Retning:\npulset\neksitasjon,\nforlading,\n2 ADC-kanaler\n(ratiometrisk)",
         C_AON, fs=7.5)
@@ -112,9 +108,9 @@ def main(path):
     # legend
     lx, ly = 0.15, 0.25
     for x, (c, t) in zip([0.15, 4.35, 7.4, 10.3],
-                         [(C_VIN, "Spenningssatt kun når loggeren spør (VIN / V_COMM)"),
+                         [(C_VIN, "VIN / V_COMM (avspørring eller kontinuerlig)"),
                           (C_BANK, "Energilager (MLCC-bank) og omformer"),
-                          (C_AON, "Alltid på (1,8 V), Stop 2 / µA-nivå"),
+                          (C_AON, "Alltid på (2,0 V), Stop 2 / µA-nivå"),
                           (C_EXT, "Eksternt / sensor")]):
         ax.add_patch(FancyBboxPatch((x, ly), 0.35, 0.3, boxstyle="round,pad=0.01",
                                     fc=c, ec=EDGE))

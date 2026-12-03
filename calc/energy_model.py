@@ -25,7 +25,7 @@ VDD = 1.8  # V, always-on rail
 # ---------------------------------------------------------------------------
 F_SPEED = 4.0        # Hz, counter snapshot rate (WMO 0.25 s)
 F_DIR = 1.0          # Hz, direction (potentiometer) sample rate
-F_BANKMON = 1 / 60   # Hz, bank-voltage measurement rate
+F_BANKMON = 1 / 60   # Hz, VDD check with VREFINT (end of bank energy); no bank divider since rev 0.3
 
 # STM32U073 Stop 2, RTC on LSE (low drive), EN_ULP=1, LPCAL=1, VDD = 1.8 V,
 # all SRAM retained (DS14548 Table 40). (temperature °C, current A)
@@ -39,9 +39,34 @@ STOP2_MAX = [(30, 2.05e-6), (55, 6.05e-6), (85, 24.0e-6)]
 L0_STOP_TYP = [(25, 0.80e-6), (85, 2.65e-6)]
 L0_STOP_MAX = [(25, 1.60e-6), (85, 5.50e-6)]
 
+# Same, but with BOR enabled in Stop: DS10685 Table 41 IDD(PVD/BOR) = 0.7 µA @1.8 V, 25 °C
+# (assumed +0.8/+1.0 µA at 85 °C typ/max). NB: with BOR enabled the L0 needs VDD >= 1.8 V
+# at power-up (BOR0 rising max 1.80 V) -> run the rail at 2.0 V in that case (rev 0.3:
+# TPS62842DGR, VSET 909R; hold-up numbers below are still computed at VDD = 1.8 V).
+L0_BOR_STOP_TYP = [(25, 1.50e-6), (85, 3.45e-6)]
+L0_BOR_STOP_MAX = [(25, 2.50e-6), (85, 6.50e-6)]
+
+# Other vendors (datasheet values, deepest mode with 32 kHz crystal + RTC + RAM kept):
+# Renesas RL78/G23 R01DS0395EJ0200 §2.3.2: sub-clock HALT, XT1, RTCLPC=1 (TAU can run
+#   from fSUB here): 0.33/2.28 µA (25 °C), 1.76/20.04 µA (85 °C); + LVD ~0.02 µA.
+# Renesas RA2L1 R01DS0385EJ0170 Table 2.12: Software Standby, all SRAM, 0.30/2.2 and
+#   2.0/20 µA, + RTC low drive 0.11 µA typ (25 °C; assumed constant). LVD NOT included.
+# TI MSPM0L2228 SLASF94A §7.5.2: STANDBY1, VDD + VBAT islands, BOR always on, 3.3 V:
+#   2.3/3.7 and 4.7/8.3 µA.
+RL78_TYP = [(25, 0.35e-6), (85, 1.78e-6)]
+RL78_MAX = [(25, 2.30e-6), (85, 20.1e-6)]
+RA2L1_TYP = [(25, 0.41e-6), (85, 2.11e-6)]
+RA2L1_MAX = [(25, 2.30e-6), (85, 20.2e-6)]
+MSPM0L_TYP = [(25, 2.3e-6), (85, 4.7e-6)]
+MSPM0L_MAX = [(25, 3.7e-6), (85, 8.3e-6)]
+
 MCU_CURVES = {
     "STM32U073": (STOP2_TYP, STOP2_MAX),
     "STM32L07x": (L0_STOP_TYP, L0_STOP_MAX),
+    "STM32L07x+BOR": (L0_BOR_STOP_TYP, L0_BOR_STOP_MAX),
+    "RL78/G23": (RL78_TYP, RL78_MAX),
+    "RA2L1": (RA2L1_TYP, RA2L1_MAX),
+    "MSPM0L2228": (MSPM0L_TYP, MSPM0L_MAX),
 }
 
 
@@ -109,7 +134,8 @@ class Params:
     i_diode_25: float = 0.05e-9       # BAS116-class reverse current at ~5 V
 
 
-def budget(stat="typ", temp=25.0, p: Params = Params(), mcu="STM32U073") -> list[Item]:
+def budget(stat="typ", temp=25.0, p: Params = Params(), mcu="STM32U073",
+           comparator="TLV3691") -> list[Item]:
     mx = stat == "max"
     k_t = leak_scale(temp)
     items: list[Item] = []
@@ -130,12 +156,16 @@ def budget(stat="typ", temp=25.0, p: Params = Params(), mcu="STM32U073") -> list
              + (p.i_run + p.i_adc) * p.t_adc_active + i_pot * p.t_exc)
     items.append(Item(f"Retningsmåling {F_DIR:g} Hz (booster, ADC, pulset potmeter)",
                       q_dir * F_DIR, note=f"≈{q_dir*1e9:.0f} nC per måling"))
-    items.append(Item("Bankspenning-måling (1/min)", q_dir * F_BANKMON))
-    if mx:
-        i_comp = p.i_comp_max
+    items.append(Item("VDD-måling med VREFINT (1/min)", q_dir * F_BANKMON))
+    if comparator == "intern":
+        # STM32U0 COMP ultra-low-power mode: 400 nA typ / 600 nA max (DS14548 Table 79)
+        items.append(Item("Komparator intern COMP1 (ULP)", 600e-9 if mx else 400e-9))
     else:
-        i_comp = p.i_comp_typ + (p.i_comp_typ80 - p.i_comp_typ) * max(0.0, (temp - 25) / 55)
-    items.append(Item("Komparator TLV3691", i_comp))
+        if mx:
+            i_comp = p.i_comp_max
+        else:
+            i_comp = p.i_comp_typ + (p.i_comp_typ80 - p.i_comp_typ) * max(0.0, (temp - 25) / 55)
+        items.append(Item("Komparator TLV3691", i_comp))
     items.append(Item("Bias-deler komparator (2 x 22 MΩ)", VDD / p.r_bias_total))
     items.append(Item("LPTIM-telling/IO-toggling (vindavh.)", p.i_lptim_dyn if mx else 0.2 * p.i_lptim_dyn))
     items.append(Item("ESD-/TVS-lekkasje 1,8 V-nett", p.i_esd_25 * k_t * (3 if mx else 1)))
@@ -198,7 +228,44 @@ CONVERTERS = {
                                          extra={"replaces_buck_iq": True}),
 }
 
-CORNERS = [("typ", 25.0), ("typ", 55.0), ("typ", 80.0), ("max", 80.0)]
+CORNERS = [("typ", 25.0), ("typ", 50.0), ("typ", 65.0), ("max", 65.0)]
+
+
+# ---------------------------------------------------------------------------
+# Continuous supply (VIN permanently on): input current from VIN.
+# Linear regulators => input current = output current + Iq, independent of VIN.
+# ---------------------------------------------------------------------------
+def print_continuous_vin(vin=(12.0, 24.0, 28.0), temp=25.0, mcu="STM32U073",
+                         rs485="MAX3471"):
+    i1, ib = totals(budget("typ", temp, mcu=mcu))
+    v_bank = 6.2
+    i_mcu_bank = VDD * i1 * 1.14 / v_bank + ib          # what the bank needs, via charger
+    rows = [
+        ("Lader-LDO Iq (TPS7A16-klasse)", 5e-6),
+        ("Vedlikeholdsstrøm til bank (MCU, buck, lekkasje)", i_mcu_bank + 20e-9),
+        ("LDO 5 V Iq (TPS7A16-klasse)", 5e-6),
+    ]
+    # VIN detect (rev 0.3): 680k + 430k divider on VCOMM (5 V LDO output, U101 PG pulls the
+    # midpoint low). Linear LDO => same current from VIN at any VIN.
+    vin_det = {v: 5.0 / 1.11e6 for v in vin}
+    if rs485 == "MAX3471":
+        rows.append(("RS-485 MAX3471, mottaker på (1,6 µA @3,6 V; ~3 µA @5 V)", 3e-6))
+        rows.append(("Nivåskift TXU0304 (RS-485)", 1e-6))
+    else:
+        rows.append(("RS-485 THVD2410V, kun mottaker (1,8 mA typ @5 V)", 1.8e-3))
+    rows.append(("SDI-12: 2 × TXU0101 (typ ≪ maks 1,5 µA)", 1e-6))
+    rows.append(("TVS på VIN, lekkasje ved 24 V (anslag)", 0.5e-6))
+    print(f"\nKontinuerlig VIN, {temp:.0f} °C, {mcu}, {rs485}: inngangsstrøm (typ)")
+    tot = 0.0
+    for name, i in rows:
+        tot += i
+        print(f"  {name:58s} {i*1e6:8.2f} µA")
+    name = "VIN-deteksjon 680k + 430k på VCOMM (5 V)"
+    print(f"  {name:58s} " + " / ".join(f"{vin_det[v]*1e6:.1f}" for v in vin)
+          + " µA ved " + "/".join(f"{v:.0f}" for v in vin) + " V")
+    print(f"  {'SUM':58s} " + ", ".join(f"{v:.0f} V: {(tot + vin_det[v])*1e6:.1f} µA = "
+                                      f"{(tot + vin_det[v])*v*1e3:.2f} mW" for v in vin))
+    return tot + vin_det[vin[-1]]
 
 # ---------------------------------------------------------------------------
 # Alternative architecture: Standby + SRAM2 retention, external pulse counter
@@ -258,4 +325,12 @@ if __name__ == "__main__":
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     print_budget()
-    print_mcu_mode_comparison()
+    print("\nMed intern komparator (COMP1 ULP) i stedet for TLV3691:")
+    for stat, t in CORNERS:
+        i1, _ = totals(budget(stat, t, comparator="intern"))
+        i0, _ = totals(budget(stat, t))
+        print(f"  {stat} {t:.0f} °C: {i1*1e6:.2f} µA (mot {i0*1e6:.2f} µA med TLV3691)")
+    print_mcu_mode_comparison(temps=(25, 40, 50, 65))
+    print_continuous_vin(temp=25.0)
+    print_continuous_vin(temp=65.0)
+    print_continuous_vin(temp=25.0, rs485="THVD2410V")
