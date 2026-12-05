@@ -1,6 +1,6 @@
 # Forstudie: smart grensesnittkort for RM Young 05103 Wind Monitor
 
-Versjon 0.6 · 2026-12-03 · grunnlag for skjema rev 0.3
+Versjon 0.8 · 2026-12-05 · grunnlag for skjema rev 0.4
 
 Kortet skal erstatte junction box-kortet 05178A i RM Young 05103. Det skal:
 
@@ -10,6 +10,69 @@ Kortet skal erstatte junction box-kortet 05178A i RM Young 05103. Det skal:
 
 Dokumentet samler forslag til komponenter, beregninger, virkemåte og risiko.
 Alle beregninger ligger som skript i [`calc/`](../calc), se vedlegg A.
+
+**Endret i versjon 0.8 (skjema rev 0.4, ny plassering):**
+
+- **Alle SMD-er på baksiden, gruppert etter funksjon.** Vernet står rett under
+  klemmepinnene, og analogdelen ved sensorledningene. Forsyning, MCU og kommunikasjon står i
+  nedre halvdel. Forsiden har bare klemme, loddepunkter, testpunkter, TC2030 og J102. Se 12.
+- **Færre og mindre deler for å få plass:**
+  - Fjernet: F101 (PTC i VIN), D104 (GDT), FB201 (VDDA går rett på +2V0) og C140
+    (DMH-footprint).
+  - F401/F402 (PTC) er byttet til 10 Ω 0603 (R408/R409). A/B tåler ikke lenger at VIN
+    kobles feil til dem. Se 6.2.
+  - D102 og D403 er SMAJ28CA (toveis, SMA). Omvendt VIN sperres nå av SS16 alene. Se 7.1.
+  - D105 er NSI45020AT1G (SOD-123, 45 V) i stedet for NSIC2020JBT3G (SMB, 120 V). Se 7.1
+    og 13.
+  - BAV199 (to dioder i SOT-23) erstatter BAS116. D303 er begge spoleklemmene, og D103 bruker
+    den ene dioden.
+  - Mindre motstander:
+    - R301, R302 og R113: 470 kΩ 0805, pulsfast.
+    - R406: 1 kΩ 1210, 0,5 W.
+    - R115: 0 Ω 0603.
+    - R103 (DNP): 1 kΩ 0805.
+- **J102:** to hull for en ekstern kondensator ved test (DMH eller annen). Se 12.
+- **Ledningene bak kortet er ingen begrensning.** Hele området mellom loddepunktene og klemmen
+  brukes. Analogdelen står rett under loddepunktene, og hele banken står samlet i én blokk
+  under den. Bucken er lagt om etter databladet. Se 12.
+- **Feilkobling** dimensjoneres nå for ≤ 24 V, og bare kortvarig.
+
+**Endret i versjon 0.7 (skjema rev 0.4):**
+
+- **VIN-deteksjon med komparator på V_COMM.** U104 (TLV3691, samme del som U301) driver
+  VIN_DET (PA0) høy når VIN_P er over 6,75 V og lav under 6,65 V. I verste fall går den lav
+  ved VIN ≈6,5 V og er sikkert høy fra VIN ≈7,6 V, så kortet kan oppgis for VIN fra ≈7,6 V.
+  Bare intern hysterese; R114 er DNP. Før merket MCU-en at VIN forsvant først ved ≈4,5 V, da
+  PG falt.
+  - Ett signal, EXTI på begge flanker, og MCU-en kan svare med en gang (< 1 ms).
+  - Kretsen forsynes fra V_COMM og trekker ingenting fra +2V0 eller banken.
+  - En deler til ADC (VIN_SENSE) er beholdt som DNP for diagnostikk. Se 6.4.
+- **Billigere 5 V-LDO.** ICW1261A50S3GQ1 (SOT-223, 65 V, Iq 2,3 µA, ≈0,36 $) erstatter
+  TPS7A1650 (≈4,9 $). MCP1792T-5002H/DB passer på samme footprint og finnes hos DigiKey. C101
+  er nå 4,7 µF 50 V 1210. Lader-LDO-en er TPS7A1601A. Se 7.1.
+- **Lader med konstantstrømdiode.** onsemi NSIC2020JBT3G (20 mA, 120 V, SMB) erstatter
+  1 kΩ-motstanden.
+  - Tom → full tar ≈0,35 s ved alle VIN fra 9 til 28 V. Før tok det 1,8 s ved 9 V.
+  - Laderen holder banken full ned til VIN ≈7,3 V.
+  - 2512-plassen til motstanden er beholdt som R103 (DNP).
+  - NSI45020A (SOD-123, 45 V) er vurdert og valgt bort. Se 7.1.
+- **TVS-en på VIN sitter nå foran polaritetsdioden.** Da klemmes også negative surger, som før
+  gikk rett på SS16. Kobles forsyningen omvendt, leder TVS-en, og PTC-en løser ut. Putene tar
+  SMB eller SMC. Se 7.1 og 10.
+- **Jord.** GND er bundet til EARTH ved klemmen (R115, 0 Ω 2512). RC-leddet 1 MΩ ∥ 4,7 nF er
+  fjernet, og en GDT er DNP-valg for flytende GND. Se 10.1.
+- **LSE.** Krystallen er nå i 3215 med CL 6 pF (Abracon ABS07-120). Den starter på high drive
+  og går til medium-low etter oppstart. Forsterkningsmarginen blir ≈7 mot ST-kravet ≥ 5.
+  Se 8.7.
+- **BOM.** Egen fil, [`bom.md`](bom.md), med LCSC- og DigiKey-numre, pris og lager.
+  - Like verdier er slått sammen: 16 × 100 nF, 6 × 10 µF og felles motstandsverdier.
+  - PESD5V0S2BT (SOT-23) erstatter to TPD1E01B04 i X1SON, og BAS116 er nå i SOT-23.
+  - Alt kan loddes for hånd.
+- **Nye motstandsverdier.** Laderdeleren er 1 MΩ / 220 kΩ (6,62 V), VIN_DET-deleren
+  1 MΩ / 680 kΩ og R405 (SDI-12) 220 kΩ.
+- **Layout startet** (`pcb/tools/gen_pcb.py`): 4 lag, kortomriss, hull, keep-out og
+  plassering. MLCC-banken står nå på forsiden, under loddepunktene, fordi ledningene opptar
+  toppen av baksiden. DMH limes på forsiden. Se 12.
 
 **Endret i versjon 0.6:**
 
@@ -86,14 +149,15 @@ Alle beregninger ligger som skript i [`calc/`](../calc), se vedlegg A.
 | **Vindhastighet** | Frittløpende pulsteller (LPTIM) teller komparatorpulser i Stop og leses hvert 0,25 s. Det er nøyaktig metoden i WMO §5.8.3. Simulert feil i 3-s kast er ±0,014 m/s RMS, og 10-min middel blir eksakt. 1 Hz gir systematisk for lave kast. |
 | **Front-end** | Ekstern nanopower-komparator TLV3691 (75 nA, 17 mV hysterese), med utgang til LPTIM1. Spolen forspennes til midtspenning, og det er differensiell klemming og RC-filter foran. Uavhengig av MCU-valget. Spolen kan gi ≈16 V p-p ved 100 m/s. |
 | **Vindretning** | Pulset eksitasjon (≈60 µs), ratiometrisk måling på to ADC-kanaler og forlading for dødsonen. 1 Hz (WMO-praksis). |
-| **Grensesnitt** | RS-485/Modbus via MAX3471 med PTC og TVS (uten bias og terminering), på LPUART1 slik at den vekker MCU-en fra Stop. SDI-12 etter vedlegg A i spesifikasjonen. Begge lytter samtidig, så brukeren slipper å velge. |
-| **Strømforbruk** | Ved 25 °C ≈1,2 µA. Ved 65 °C: ≈2,3 µA typ og ≈4,6 µA maks med STM32L07x, og ≈4,3 / 10,5 µA med STM32U073. **Kontinuerlig VIN: ≈21 µA totalt (≈0,5 mW ved 24 V)**, godt under 1 mA. |
-| **Forsyning** | VIN 9–28 V med TVS (standoff 28 V). 1 kΩ fra VIN, LDO på 6,59 V og lavlekkasjediode lader banken til ≈6,2 V (TPS62842 tåler 6,5 V nominelt). Toppstrømmen fra loggeren er ≤ 27 mA. Påfyll tar 0,02 s ved 28 V og 0,27 s ved 9 V, og laderen virker ned til ≈7,6 V. |
+| **Grensesnitt** | RS-485/Modbus via MAX3471 med 10 Ω og TVS (uten bias og terminering), på LPUART1 slik at den vekker MCU-en fra Stop. SDI-12 etter vedlegg A i spesifikasjonen. Begge lytter samtidig, så brukeren slipper å velge. |
+| **Strømforbruk** | Ved 25 °C ≈1,2 µA. Ved 65 °C: ≈2,3 µA typ og ≈4,6 µA maks med STM32L07x, og ≈4,3 / 10,5 µA med STM32U073. **Kontinuerlig VIN: ≈27 µA totalt (≈0,65 mW ved 24 V)**, godt under 1 mA. |
+| **Forsyning** | VIN 9–28 V (virker fra ≈7,6 V) med toveis TVS (standoff 28 V) foran polaritetsdioden. Konstantstrømdiode (20 mA), LDO på 6,62 V og lavlekkasjediode lader banken til ≈6,2 V (TPS62842 tåler 6,5 V nominelt). Toppstrømmen fra loggeren er ≤ 23 mA. Tom → full tar ≈0,35 s og påfyll ≈0,02 s ved alle VIN fra 9 til 28 V. En komparator på V_COMM (VIN_DET) melder fra når VIN_P faller under ≈6,65 V, og vekker MCU-en med en gang VIN kommer. |
+| **Jord og lyn** | GND bindes til EARTH ved klemmen, og alle linjer klemmes med TVS til samme punkt. Skjermen jordes i begge ender, og loggeren bør ha overspenningsvern. R115 kan tas ut for å teste med flytende GND. |
 | **Energilager** | **30 × 47 µF/16 V X5R 1210 ved 6,2 V** gir med STM32L07x ≈96 min ved 25 °C, ≈44 min ved 65 °C typ og ≈14 min i maks-hjørnet. Med U073 er tallene 95 / 25 / 7 min. Det tar ≈500 mm² på baksiden. Målt lekkasje er ≈10× lavere enn antatt i v0.1. |
-| **Superkondensator** | Murata DMH (35 mF, 4,5 V, −40…+85 °C, 0,4 mm tykk) gir flere timers drift. Lekkasje, levetid og kaldstart (≈3 s til 2 V) må verifiseres, så den får footprint på prototypen. CPH3225A tåler bare −20…+60 °C og passer ikke. |
+| **Superkondensator** | Murata DMH (35 mF, 4,5 V, −40…+85 °C, 0,4 mm tykk) gir flere timers drift. Lekkasje, levetid og kaldstart (≈3 s til 2 V) må verifiseres. Den kan kobles til J102 på prototypen. CPH3225A tåler bare −20…+60 °C og passer ikke. |
 | **MCU** | **STM32L071/L072 (L0 Cat. 5)** anbefales. Ved 65 °C bruker den ≈2× mindre strøm enn STM32U073 (2,3 mot 4,3 µA typ, 4,6 mot 10,5 µA maks). U0 er bedre på aktiv effektivitet, RAM, periferi, pris og levetid, men det betyr lite her. **Valgt: STM32L071CZT6 med BOR på og 2,0 V-skinne.** Det trengs ingen ekstern vakt, og det koster ≈0,7 µA og ≈11 % effekt. Footprinten holdes U0-kompatibel. Bekreftes med varmetest. |
 | **Største ukjente** | (1) MLCC-lekkasje ved 65 °C. 25 °C-verdien er nå målt. (2) MCU-strøm ved 50–65 °C. (3) DMH-lekkasje og levetid, hvis superkondensator vurderes. |
-| **Mekanikk** | Hullene sitter 3,5 mm fra kanten (boss Ø7 mm). Alle SMD-komponenter går på baksiden (≤ 6 mm, mindre ved skruehodene). Forsiden får rekkeklemme, loddepunkter og testpunkter. |
+| **Mekanikk og layout** | 4 lag, 51 × 77 mm. Hullene sitter 3,5 mm fra kanten (boss Ø7 mm). Alle SMD-er står på baksiden (≤ 6 mm, mindre ved skruehodene), gruppert etter funksjon: vern ved klemmen, analogdel ved sensorledningene, forsyning, MCU og kommunikasjon nederst. Forsiden har bare rekkeklemme, loddepunkter, testpunkter, TC2030 og to hull for ekstern kondensator. Keep-out bak er anslått og må måles. |
 
 ---
 
@@ -168,7 +232,8 @@ Anslag fra bildet `20261202_160113.jpg` (**må måles før layout**):
   ligger y ≈ 45–50 mm fra overkanten, har diameter ≈6–7 mm og er ≈2–3 mm høye. Lokal fri
   høyde bak blir dermed bare ≈3–4 mm.
 - **Ledningshullet og de tre skruene** øverst i senter ligger bak den øvre delen av kortet,
-  der ledningene kommer fram. Hold dette området fritt for høye komponenter.
+  der ledningene kommer fram. Ledningene er ingen begrensning for plasseringen, men hold
+  komponentene lave (SMD) der.
 
 Eksisterende kabel har 5 ledere pluss skjerm (RED, WHT, GRN, BLK, BRN og SHIELD). Det nye
 kortet trenger nøyaktig dette: VIN, GND, RS-485 A, RS-485 B, SDI-12 DATA og skjerm/EARTH.
@@ -225,8 +290,8 @@ Kortet deles i fire spenningsdomener:
 1. **VIN, 9–28 V.** Domenet er til stede kortvarig når loggeren spør, eller kontinuerlig. Det
    har inngangsvern og to lineære regulatorer:
    - 5,0 V for kommunikasjonsdelen (V_COMM),
-   - en lader for banken (1 kΩ foran en LDO).
-   Begge har Iq ≈5 µA.
+   - en lader for banken (konstantstrømdiode foran en LDO).
+   Iq er ≈2,3 µA for 5 V-LDO-en og ≈5 µA for laderen.
 2. **V_COMM, 5 V.** Forsyner RS-485-transceiver, SDI-12-driver og 5 V-siden av
    nivåskifterne. Alle delene er valgt for µA-hvilestrøm, slik at kontinuerlig drift
    holder seg langt under 1 mA. Domenet kan ikke lekke fra banken.
@@ -336,12 +401,12 @@ Konklusjon:
 ```text
   RED  (spole) ──[R1 470k]──┬────────┬─────────────► IN+ ┐
                             │        │                    │ TLV3691 @2,0 V
-                         C1 1n C0G   D1/D2 antiparallelle │ 75 nA, 17 mV hysterese ──► LPTIM1_IN1
+                         C1 1n C0G   D1 BAV199, antipar.  │ 75 nA, 17 mV hysterese ──► LPTIM1_IN1
                             │        │ (lavlekkasje)      │ push-pull
   WS-BLK (spole) ─[R2 470k]─┴────────┴──┬──────────► IN− ┘
                                         │
   V_BIAS ≈ 1,0 V ───────────────────────┘   (2 × 22 MΩ fra 2,0 V + 100 nF, ≈45 nA)
-  ESD: ingen egne deler. R1/R2 (1206) begrenser 8 kV til ≤ 17 mA inn i D1/D2 og klemmediodene.
+  ESD: ingen egne deler. R1/R2 (0805, pulsfaste) begrenser 8 kV til ≤ 17 mA inn i D1 og klemmediodene.
   Footprint (DNP) for ekstra hysterese: R fra OUT til IN+.
 ```
 
@@ -364,8 +429,10 @@ PFM kan ikke synke strøm. Ved ±8 V er strømmen ≈8 µA.
 - **Ingen egne deler.** Sensoren sitter rett ved kortet, så bare ESD ved berøring trengs.
   - R301/R302 på 470 kΩ begrenser en utladning på 8 kV / 150 pF (IEC 61000-4-2) til
     ≤ 17 mA i toppen (8,5 mA ved 4 kV). Den varer noen titalls µs.
-  - Strømmen går gjennom D303/D304 til C302 (100 nF) og klemmediodene i TLV3691.
-  - R301/R302 er 1206, så 8 kV ikke slår over motstanden.
+  - Strømmen går gjennom D303 (BAV199, to dioder antiparallelt) til C302 (100 nF) og
+    klemmediodene i TLV3691.
+  - R301/R302 er 0805 av pulsfast type (Panasonic ERJ-P06). 8 kV over en 0805 kan slå over
+    en vanlig tykkfilmmotstand. Viser ESD-testen overslag, brukes to 0603 i serie.
   - En kondensator på hver ledning (C306/C307, 47 nF, i et tidligere utkast) ga mer margin,
     men er tatt ut for å redusere BOM. Verifiseres med ESD-test på prototypen.
 
@@ -489,24 +556,23 @@ stå på hele tiden.
 | MAX487E-klassen | ≈120 µA | ±15 kV ESD (E-versjon) | Innenfor 1 mA, men 75× mer |
 | THVD2410V (v0.1) | 1,6–1,8 mA | ±70 V, IEC ±15 kV | For høy strøm ved kontinuerlig VIN. Fortsatt godt valg hvis bare avspørring brukes |
 
-**Vern (rev 0.3):**
+**Vern (v0.8):**
 
-- PTC i A og B (F401/F402, Bourns MF-MSMF010-2: 0,1 A hold, 60 V, samme som F101), foran
-  TVS-en. 0,1 A hold tåler senderstrømmen også på en buss som er terminert i begge ender.
+- 10 Ω 0603 i A og B (R408/R409), mellom klemmen og SM712 (D401).
+  - Surgestrømmen går gjennom motstanden og inn i SM712. Motstanden tar en del av
+    spenningen og må være pulsfast (for eksempel Panasonic ERJ-PA3).
+  - Under sending gir 10 Ω bare ≈0,6 V fall ved 60 mA.
+  - PTC-ene (F401/F402) er fjernet. De beskyttet uansett ikke SM712 mot et stivt batteri.
 - TVS av SM712-klassen (−7/+12 V standoff) som passer RS-485-felles modus. Den tar ESD og
   surge.
 - **12 V på A eller B** gir ingen strøm, fordi SM712 først leder ved ≈13,3 V.
-- **24–28 V på A eller B.**
+- **VIN (≤ 24 V) på A eller B tåles ikke.**
   - SM712 leder og klemmer A/B ved ≈13–15 V, omtrent ved MAX3471s absolutte maks.
-  - PTC-en løser ut og begrenser strømmen til noen mA. Til da tar SM712 ≈14 V ganger
-    feilstrømmen.
-  - Mot en strømbegrenset loggerutgang (≤ ≈1 A) holder det normalt.
-  - Mot et stivt 24 V-batteri kan SM712 bli ødelagt før PTC-en løser ut. Den svikter da som
-    kortslutning, og PTC-en løser ut. Uten PTC ville kortslutningen blitt stående på loggerens
-    forsyning.
+  - Strømmen blir ≈(24 − 14 V) / 10 Ω ≈ 1 A, altså ≈10 W i 0603-motstanden.
+  - Motstanden brenner av og virker som sikring, eller SM712 svikter som kortslutning først.
+  - Kortet må repareres (R408/R409 og kanskje D401), men resten av kortet er skjermet.
 - **Full feiltoleranse** krever en feiltålende transceiver (THVD2410V, ±70 V), som bruker for
-  mye strøm ved kontinuerlig VIN, eller en TBU (Bourns TBU-CA) i stedet for PTC-en. Test
-  med PTC + SM712 først.
+  mye strøm ved kontinuerlig VIN, eller en TBU (Bourns TBU-CA) i stedet for 10 Ω.
 
 **Logikk:** MAX3471 kjører på V_COMM, med TXU0304 som nivåskifter: 3 kanaler A→B (DI, DE,
 /RE) og 1 kanal B→A (RO).
@@ -543,56 +609,116 @@ stå på hele tiden.
 | Format | 1200 baud, 7 databit, even parity, 1 stoppbit |
 | Forsyning | 9,6–16 V ved inntil 0,5 A total sensorlast |
 
-Krets etter vedlegg A i spesifikasjonen, tilpasset feilkobling til 28 V:
+Krets etter vedlegg A i spesifikasjonen, tilpasset kortvarig feilkobling til ±24 V:
 
 ```text
  MCU USART2_TX (TXINV) ─► TXU0101 (A: VIO_COMM, B: V_COMM 5 V, OE fra MCU)
-                          └─► 510 Ω ─┬──────── 1 kΩ (2512, ≥0,5 W) ──┬──► SDI-12 DATA
+                          └─► 510 Ω ─┬──────── 1 kΩ (1210, 0,5 W) ───┬──► SDI-12 DATA
                                      │                                │
-                     7,5 V zener ────┤                     TVS ±30 V (SMAJ30CA)
-                     200 kΩ til GND ─┤
+                     7,5 V zener ────┤                     TVS ±28 V (SMAJ28CA)
+                     220 kΩ til GND ─┤
                      3,3–6,8 nF ─────┤
  MCU USART2_RX (RXINV) ◄─ TXU0101 (A: V_COMM, B: VIO_COMM) ◄─ 10 kΩ ─┘   (+ EXTI på RX for break)
 ```
 
 - **Kildemotstand og slew.** Kildemotstanden blir 1,51 kΩ. Juster kondensatoren slik at slew
   målt på linjen blir ≤ 1,5 V/µs.
-- **Motstand til jord.** 200 kΩ ligger innenfor 160–360 kΩ og er der alltid.
-- **Feilkobling til 28 V.** Det gir ≈20 mA gjennom ytre 1 kΩ (≈0,42 W) og zeneren
-  (≈0,15 W). Ytre TVS har standoff ≥ 30 V, så den leder ikke ved 28 V.
-- **Omvendt feilkobling (−28 V).**
-  - D403 er bidireksjonal (SMAJ30CA) og leder ikke.
-  - D402 leder i lederetning, og R406 tar ≈27 mA, eller ≈0,75 W. En 2512 på 1 W tåler det.
+- **Motstand til jord.** 220 kΩ ligger innenfor 160–360 kΩ og er der alltid.
+- **Feilkobling til +24 V.** Det gir ≈16,5 mA gjennom ytre 1 kΩ (≈0,27 W) og zeneren
+  (≈0,12 W). Ytre TVS har standoff 28 V, så den leder ikke.
+- **Omvendt feilkobling (−24 V).**
+  - D403 er toveis (SMAJ28CA) og leder ikke.
+  - D402 leder i lederetning, og R406 tar ≈23 mA, eller ≈0,54 W. Det er litt over 0,5 W
+    for 1210, men tåles kortvarig.
   - En enveis TVS ville ledet i lederetning og kortsluttet kilden direkte, uten motstand.
 - **Kontinuerlig drift.** Et break vekker MCU-en via EXTI på RX-pinnen. USART2 er klar lenge
   før kommandoen, som kommer tidligst 8,33 ms etter break.
 
 ### 6.4 VIN-deteksjon
 
-- **Kretsen (rev 0.3).**
-  - R101/R102 (680 kΩ / 430 kΩ) deler V_COMM (5 V) ned til VIN_DET ≈1,94 V.
-  - PG-pinnen på U101 (TPS7A1650, åpen drain) sitter på midtpunktet. Den trekker VIN_DET lav
-    når V_COMM faller under ≈90 %.
-  - VIN_DET er høy når VIN er til stede. Ingen transistor ligger mot feltet, og ingen ekstra
-    aktive deler trengs.
-- **Hvorfor PG, og ikke bare deleren som i rev 0.2.** Når VIN forsvinner, holder ≈1,9 µF på
-  VIN_P og V_COMM spenningen oppe en stund. En deler alene ser 5 V til V_COMM faller, og det
-  tok ≈1 s. PG slår til allerede ved ≈90 %.
-- **Responstid.**
-  - Mens MCU-en er aktiv, henter laderen ≈0,3–1 mA. Den tapper VIN_P ned til
-    ≈V_BANK + 0,7 V på ≈0,1 s ved 24 V.
-  - Deretter tapper ≈18 µA last ≈1,9 µF fra ≈6,9 V ned til ≈4,65 V, der V_COMM går under
-    PG-terskelen. Det tar ≈0,25 s.
-  - Totalt ≈0,3 s. Står MCU-en allerede i Stop, tar det lenger (opptil ≈2 s fra 24 V), men
-    da koster ventetiden bare µA.
-- **Strøm.** 5 V / 1,11 MΩ ≈ 4,5 µA, uavhengig av VIN (lineær LDO). Den går bare mens VIN er
-  der.
-- **PG er udefinert under VIN_P ≈3 V.** Ved oppstart kan VIN_DET derfor gi en kort puls.
-  Firmware bekrefter en stigende flanke med ADC-en (PA0 = ADC_IN0, > 1,6 V).
-- **Firmware.** EXTI på begge flanker (PA0). Når VIN forsvinner (fallende flanke), slås
-  VIO_COMM og UART-ene av, og MCU-en går i Stop.
-- Ved avspørring starter MCU-en UART-ene, slår på VIO_COMM og regner statistikk. Ved
-  kontinuerlig VIN går den deretter tilbake til Stop.
+**Problemet med bare PG (rev 0.3).**
+
+- PG på U101 faller først når V_COMM er under ≈4,5 V, altså ved VIN_P ≈4,6 V.
+- Har loggerens utgang litt kapasitans, synker VIN sakte. MCU-en står da aktiv og tapper
+  banken lenge før den merker noe.
+- Laderen slutter å dekke lasten allerede ved VIN ≈7,3 V, se 7.1. Det er der deteksjonen må
+  slå til.
+
+**Kretsen (rev 0.4): én komparator på V_COMM.**
+
+U104 er en TLV3691, samme del som U301. Den forsynes fra V_COMM og sammenligner en deling av
+VIN_P med en referanse fra V_COMM. Utgangen er push-pull og deles ned til ≈2,0 V for PA0.
+
+| Ref. | Verdi | Funksjon |
+|---|---|---|
+| R112 / R113 | 2,2 MΩ / 470 kΩ fra VIN_P (R113 i 0805, samme del som R301/R302) | Deler VIN_P ned til + inngangen (≈× 0,18) |
+| C142 | 1 nF C0G (samme del som C301) | Filter på + inngangen, τ = 0,39 ms |
+| R114 | 22 MΩ fra utgangen til + inngangen, **DNP** | Valgfri ekstra hysterese, 5 V × 2,2 MΩ / 22 MΩ ≈ 0,5 V på VIN_P |
+| R116 / R117 | 2,2 MΩ / 680 kΩ fra V_COMM | Referanse 1,18 V på − inngangen |
+| C143 | 100 nF | Avkobling av U104 |
+| R101 / R102 | 1 MΩ / 680 kΩ | Deler utgangen (VIN_OK, 5 V) ned til VIN_DET ≈2,0 V |
+
+- **Terskler på VIN_P.** VIN_P ligger 0,2–0,45 V under VIN (SS16, fra µA til 20 mA og kulde).
+  - Nominelt går VIN_DET høy over 6,75 V og lav under 6,65 V.
+  - Hysteresen er bare den interne i TLV3691 (17 mV, ≈0,1 V på VIN_P). R114 (22 MΩ) er DNP og
+    kan monteres hvis det trengs mer. Den gir 0,5 V ekstra og hever stigende terskel.
+  - Spredning med 1 % motstander, Vos ±22 mV og hysterese 9–25 mV:
+    - Monte Carlo (3σ, med temperaturdrift): stigende 6,55–6,95 V, fallende 6,45–6,85 V.
+    - Verste fall med alle toleranser i samme retning: stigende 6,4–7,1 V, fallende 6,3–7,0 V.
+  - Referansen følger V_COMM, og + inngangen følger VIN_P, så tersklene avhenger ikke av
+    LDO-ens toleranse.
+- **Laveste VIN.**
+  - VIN_DET går lav senest ved VIN ≈6,5 V (6,3 V + 0,2 V i verste fall).
+  - VIN_DET er sikkert høy fra VIN ≈7,6 V (7,1 V + 0,45 V i verste fall). Kortet kan derfor
+    oppgis for VIN fra ≈7,6 V, mot 9 V før. Statistisk (3σ) holder ≈7,4 V.
+  - Med 0,1 % på R112, R113, R116 og R117 (og R113 justert til ≈487 kΩ) krymper vinduet til
+    ≈6,3–6,65 V på VIN_P. Da holder VIN ≈7,1 V også i verste fall.
+  - Mellom VIN ≈6,5 og 7,3 V klarer ikke laderen å holde banken på 6,2 V, se 7.1. Banken blir
+    stående lavere, ≈5,5 V ved VIN 6,5 V, og alt virker fortsatt. V_COMM holder 5 V til VIN_P
+    ≈5,5–6 V.
+- **Falske flanker.** Med ≈0,1 V hysterese kan VIN_DET gi noen ekstra flanker når VIN ligger
+  rundt terskelen og har rippel. Det er ufarlig. Firmware bør kreve et stabilt nivå i noen ms
+  før kommunikasjonsdelen slås av.
+- **+ inngangen over V_COMM.** Ved VIN_P 28 V er + inngangen 4,9 V, og ved en surge på ≈45 V
+  blir den ≈7,9 V. TLV3691 er laget for å unngå faseinvertering når inngangene går over
+  forsyningen, og R112 begrenser strømmen i klemmedioden til ≈20 µA.
+- **Reaksjonstid.** Filteret har τ = 0,39 ms, og komparatoren ≈30 µs.
+  - Når VIN kommer, går VIN_DET høy 0,3–0,6 ms etter at VIN_P er oppe (12 V og 9 V), og EXTI
+    vekker MCU-en med en gang.
+  - Flanken kommer først når VIN_P er over terskelen, så firmware trenger ingen ADC-måling for å
+    bekrefte den. MCU-en kan svare på avspørringen med en gang.
+- **Ingen puls ved oppstart.** Referansen følger V_COMM uten filter, mens + inngangen ligger
+  lavere (× 0,18 mot × 0,24) og er filtrert av C142. Utgangen holder seg derfor lav til VIN_P
+  er over terskelen. Under ≈0,9 V V_COMM er TLV3691 udefinert, men utgangen kan ikke komme
+  over V_COMM, og VIN_DET blir < 0,4 V.
+- **Når VIN forsvinner.** V_COMM faller, utgangen går lav, og R102 holder PA0 lav. VIN_DET er
+  dermed lav både når VIN er under terskelen og når den er helt borte.
+- **Strøm.** Alt kommer fra VIN: 8,0 µA ved 9 V, 9,2 µA ved 12 V, 13,7 µA ved 24 V og 15,2 µA
+  ved 28 V. Mesteparten går i inngangsdeleren (8,9 µA ved 24 V). +2V0 og banken leverer
+  ingenting, fordi D103 sperrer og VIN_DET drives av komparatoren.
+- **Hvorfor push-pull og deler, ikke open drain.**
+  - Med open drain må pull-up-en gå til +2V0. Skal VIN_DET være lav når VIN er borte
+    (komparatoren uten forsyning), må signalet være aktivt lavt. Da trekker pull-up-en strøm
+    fra +2V0 hele tiden VIN er der.
+  - En komparator uten forsyning har ESD-dioder fra utgangen til VCC. En pull-up til +2V0
+    kunne da mate V_COMM bakover når VIN er borte.
+  - Push-pull fra V_COMM inn i R101/R102 gir null strøm fra +2V0 i begge tilstander. Når VIN er
+    borte, er hele kretsen på 0 V.
+  - Høynivået er 1,98–2,07 V, innenfor VDD + 0,3 V. Står MCU-en uten forsyning (kaldstart) med
+    VIN_DET høy, begrenser R101/R102 strømmen inn i pinnen til ≤ 5 µA.
+- **Hvorfor ikke ADC eller transistor.**
+  - Et utkast til rev 0.4 målte VIN med ADC (VIN_SENSE) og vekket med PG (VIN_DET). Det ga to
+    signaler som kunne være uenige, og ADC-en måtte leses ved hver RTC-vekking (≤ 0,25 s
+    reaksjonstid i Stop).
+  - Med en transistor som terskel flytter V_BE (≈−2 mV/°C) terskelen fra ≈6,4 til ≈9,3 V over
+    −40…+65 °C. TLV3691 har Vos ≤ ±22 mV over temperatur, som gir ±0,13 V på VIN_P.
+- **VIN_SENSE (DNP).** R110/R111 (10 MΩ / 680 kΩ) og C141 (100 nF) fra VIN_P til PA7
+  (ADC_IN7) er beholdt som DNP. Monteres de, kan firmware måle VIN for diagnostikk
+  (VIN_P = 15,7 × Vadc). De trekker 2,2 µA ved 24 V. Deteksjonen trenger dem ikke.
+- **Firmware.** EXTI på PA0, begge flanker.
+  - Stigende flanke: slå på VIO_COMM, UART-ene og RS-485-mottakeren, og svar på avspørringen.
+  - Fallende flanke: slå av kommunikasjonsdelen og gå over til bankdrift.
+  - Gå i Stop etter hver transaksjon, uansett VIN.
 
 ---
 
@@ -601,26 +727,111 @@ Krets etter vedlegg A i spesifikasjonen, tilpasset feilkobling til 28 V:
 ### 7.1 Inngang, lader og kommunikasjonsforsyning
 
 ```text
-VIN ─ PTC 0,1–0,2 A ─ polaritetsvern ─┬─ TVS SMBJ28A (leder fra ≥31 V, klemmer ≈45 V ved surge)
-      (≥60 V)        (Schottky 60 V   ├─ LDO 5,0 V, 60 V-type, Iq ≈5 µA (TPS7A1650) ──────────► V_COMM
-                      eller P-FET)    └─ 1 kΩ 1 W (2512) ─ LDO 6,59 V (TPS7A1601) ─ BAS116 ─► V_BANK ≈ 6,2 V
+VIN ─┬─ SS16 ─ FB101 ─┬─ LDO 5,0 V, 65 V, Iq ≈2,3 µA (ICW1261) ────────────────────────► V_COMM
+     │                  ├─ 2,2 MΩ / 470 kΩ ─ komparator U104 (på V_COMM) ────────────────► VIN_DET (PA0, EXTI)
+     │                  └─ CCR 20 mA (NSI45020A) ─ LDO 6,62 V (TPS7A1601A) ─ BAV199 ─────► V_BANK ≈ 6,2 V
+     └─ TVS SMAJ28CA (toveis) til GND (leder fra ≥ 31 V og klemmer ≈±45 V)
 ```
 
 **28 V koster nesten ingenting.**
 
-- LDO-ene var allerede 60 V-typer.
-- SMBJ28A har standoff 28 V, begynner å lede ved ≥ 31 V og klemmer ≈45 V ved full surge.
-  Alt bak tåler 60 V.
-- Lades 24 V-batteriet med 28,8–29,4 V, bør SMBJ30A brukes.
+- LDO-ene tåler 60–65 V (ICW1261 65 V, TPS7A1601A 60 V).
+- SMAJ28CA har standoff 28 V, begynner å lede ved ≥ 31 V og klemmer ≈45 V ved full surge.
+  Alt bak tåler 60 V, unntatt CCR-en (45 V, se under).
+- Lades 24 V-batteriet med 28,8–29,4 V, bør SMAJ30CA brukes.
 - 16 V-klemming ville ikke forenklet noe og anbefales ikke.
-- PTC-en beholdes. Mot en 24 V-batteribank er den nødvendig hvis TVS-en skulle lede eller
-  kortslutte.
+- PTC-en (F101) er fjernet. Feil tilkobling er høyst 24 V og kortvarig, og den toveis
+  TVS-en leder ikke ved det.
 
-**Motstand foran LDO-en (rev 0.2).** En konstantstrømkilde av AL5809-klassen trenger ≈2,5 V
-headroom, så laderen ville sluttet å virke rundt 9 V VIN. Rev 0.2 bruker i stedet 1 kΩ fra
-VIN foran lader-LDO-en. LDO-en bestemmer fortsatt sluttspenningen, og motstanden begrenser
-strømmen. For 30 × 47 µF/16 V til 6,1 V, med 0,5 mA last under avspørring
-(`calc/capbank.py`, `table_charging_vin_r`):
+**5 V-LDO (rev 0.4): ICW1261A50S3GQ1.**
+
+- 65 V absolutt maks og 2,2–60 V drift, så den tåler TVS-klemmingen (≈45 V) med margin.
+- Iq 2,3 µA typ (3 µA maks), 150 mA, ±2 %, AEC-Q100 grad 1, SOT-223.
+- Koster ≈0,36 $ hos LCSC mot ≈4,9 $ for TPS7A1650. Finnes ikke hos DigiKey.
+- **Andrekilde:** Microchip MCP1792T-5002H/DB passer på samme footprint (1 VIN, 2 GND, 3 VOUT,
+  tab GND) og finnes hos DigiKey. Den tåler 70 V, men Iq er 25 µA, som gir ≈23 µA mer ved
+  kontinuerlig VIN.
+- **C101.** ICW1261 krever ≥ 2,2 µF på inngangen. En 1 µF 50 V 1206 har mye mindre igjen ved
+  28 V, så C101 er nå 4,7 µF 50 V X7R 1210.
+- **Varme.** Sending på en terminert buss (≈60 mA) ved 28 V gir ≈1,4 W i LDO-en, men bare i
+  noen ms. Ved 1 % sendetid blir snittet ≈14 mW.
+- **Lader-LDO-en** er nå TPS7A1601A. Den har samme data som TPS7A1601, bedre EN-oppførsel og mer
+  på lager. TPS7A1601DGNR passer på samme plass.
+
+**Toveis TVS foran polaritetsdioden (v0.8).**
+
+- D102 er SMAJ28CA (toveis, 400 W, SMA) og sitter rett på klemmen, foran SS16.
+- **Omvendt tilkoblet forsyning (≤ 24 V):** TVS-en leder ikke, fordi den er toveis. SS16
+  sperrer, og kortet trekker ingen strøm.
+- **Negative surger** klemmes til ≈−45 V. Er VIN_P på 24 V samtidig, ser SS16 opptil
+  ≈69 V i sperreretning, mer enn 60 V. Med en enveis TVS (rev 0.4) var det ≈25 V.
+  - En 100 V Schottky i SMA (for eksempel SS110) på samme puter fjerner problemet.
+  - Ellers må det surgetestes. Se 13.
+- Trengs mer margin, er SMBJ28CA (600 W) neste steg, men den krever SMB-puter.
+
+**Konstantstrømdiode foran LDO-en (rev 0.4).**
+
+onsemi NSI45020AT1G er en strømregulator med to bein (CCR) i SOD-123. Den holder
+20 mA ±15 % fra ≈1,8 V over seg og opp til 45 V. Til og med v0.7 var det NSIC2020JBT3G
+(120 V, SMB). Tabellen under er regnet med kurven til NSIC2020JB.
+
+- Under knekket oppfører den seg omtrent som en motstand på ≈50 Ω: 0,5 V gir ≈10 mA, og 1 V
+  gir ≈15 mA. Den gir derfor minst like mye strøm som 1 kΩ ved alle VIN, og mye mer ved lav
+  VIN.
+- LDO-en bestemmer fortsatt sluttspenningen.
+
+For 30 × 47 µF/16 V til 6,1 V, med 0,5 mA last (`calc/capbank.py`, `table_charging_vin_ccr`,
+NSIC2020JB-kurven):
+
+| VIN | Maks effekt i CCR | Strøm ved 6,1 V | Kaldstart 0 → 2 V | Tom → full (6,1 V), Ireg 23 / 20 / 17 mA | Påfyll 5,5 → 6,1 V |
+|---:|---:|---:|---:|---:|---:|
+| 9 V | 0,13 W | 17,8 mA | 0,15 s | 0,31 / 0,36 / 0,43 s | 0,02 s |
+| 12 V | 0,20 W | 19,4 mA | 0,14 s | 0,30 / 0,35 / 0,41 s | 0,02 s |
+| 24 V | 0,47 W | 20 mA | 0,14 s | 0,30 / 0,35 / 0,41 s | 0,02 s |
+| 28 V | 0,57 W | 20 mA | 0,14 s | 0,30 / 0,35 / 0,41 s | 0,02 s |
+
+- **Full bank ned til VIN ≈7,2–7,3 V** med 0,5–3 mA last. Under det blir banken stående
+  lavere (≈5,5 V ved VIN 6,5 V), og alt virker fortsatt. VIN_DET går lav mellom VIN ≈6,5 og
+  7,4 V, se 6.4.
+- **NSI45020A i stedet for NSIC2020JB (v0.8).** Den er mye mindre og billigere
+  (0,10–0,21 $ mot 0,44–0,56 $). Ulempene:
+  - **Spenning.** Den tåler 45 V, og TVS-en klemmer til opptil ≈45 V ved full surge.
+    - CCR-en ser VIN_P minus spenningen på C105.
+    - Med full bank leverer CCR-en bare µA, og C105 ligger nær VIN_P. Da ser den nesten
+      ingenting.
+    - Mens banken lades, ligger C105 på ≈7 V, og CCR-en ser ≤ ≈38 V.
+    - Bare de første ≈0,1 ms av en kaldstart, før C105 er ladet, kan den se ≈44 V.
+  - **Kortsluttet bank** (for eksempel en sprukket MLCC) gir ≈0,54 W kontinuerlig ved 28 V.
+    - SOD-123 tåler 142–315 mW ved 65 °C og ville nådd TJ ≈211 °C.
+    - Kortet trekker da 20 mA til CCR-en svikter.
+    - Kaldstarten (≈0,5 W i ≈0,2 s) klarer den (TJ ≈112 °C).
+  - **Knekken er mykere:** 85 % strøm ved 1,8 V mot 1,45 V. Banken holdes full ned til
+    ≈0,35 V høyere VIN enn i tabellen.
+- **Kobber.** Gi D105 mest mulig kobber, helst ≥ 300 mm² (1 oz) med termiske vias til et
+  plan. Det er den eneste delen på kortet som blir varm, og bare ved kaldstart eller feil.
+- **Temperatur.** Strømmen stiger ≈3 mA ved −40 °C og faller tilsvarende i varme. Det påvirker
+  bare ladetiden.
+- **Toppstrøm fra loggeren:** ≤ 23 mA ved alle VIN, mot ≤ 27 mA med motstanden.
+- **Reserve.** R103 (1 kΩ 0805, DNP) står parallelt med D105. Monter én av dem. 0805 holder
+  bare for test ved VIN ≤ 12 V (≤ 9 mA, ≤ 76 mW). Tabellen nedenfor gjelder motstanden.
+- **Presisjon.** Sluttspenningen bestemmes av LDO-en og diodefallet, ikke av CCR-en.
+  - TPS7A1601A har VREF 1,194 V (1,169–1,217 V). 1 MΩ / 220 kΩ gir 6,62 V.
+  - D103 (den ene dioden i BAV199, samme brikke som BAS116) faller ≈0,25–0,5 V ved µA–mA,
+    med −2 mV/°C.
+  - Banken blir ≈6,05–6,3 V over −40…+65 °C. Det holder seg under TPS62842s anbefalte
+    maks på 6,5 V (absolutt maks 7 V).
+- **Er 6,5 V greit?** Ja, men design for 6,2 V nominelt.
+  - Banken er flere mF, så spisser når ikke bucken. Transienter fra VIN stoppes av TVS,
+    CCR og LDO.
+  - Energi per 47 µF/16 V-del: 0,43 mJ ved 5,5 V, 0,53 mJ ved 6,2 V (+23 %) og 0,56 mJ ved
+    6,4 V (+30 %).
+- **Plassering.** CCR-en står foran lader-LDO-en, ikke foran V_COMM. Da stjeler ikke
+  RS-485-sending ladestrøm.
+- **Kontinuerlig VIN.** Ladekjeden trekker bare LDO-Iq og vedlikeholdsstrøm til banken,
+  se kapittel 9.
+
+**Motstandsalternativet: R103, 1 kΩ foran LDO-en (rev 0.3).** Samme lastforhold
+(`table_charging_vin_r`):
 
 | VIN | Toppstrøm | Strøm ved 6,1 V | Kaldstart 0 → 2 V | Tom → full (6,1 V) | Påfyll 5,5 → 6,1 V |
 |---:|---:|---:|---:|---:|---:|
@@ -629,29 +840,8 @@ strømmen. For 30 × 47 µF/16 V til 6,1 V, med 0,5 mA last under avspørring
 | 24 V | 21 mA | 17 mA | 0,14 s | 0,35 s | 0,03 s |
 | 28 V | 25 mA | 21 mA | 0,11 s | 0,29 s | 0,02 s |
 
-- **Virker ned til ≈7,6 V.** Spenningsfallene i ladeveien er SS16 ≈0,35 V, LDO ≈0,1 V og
-  BAS116 ≈0,6 V. Under 7,6 V når banken ikke 6,1 V under last, men lades fortsatt til
-  ≈VIN − 1–1,5 V.
-- **Påfyll ved 9 V tar 0,27 s**, godt innenfor loggerens ≈3 s-vindu. Kaldstart til 2 V, der
-  MCU-en starter, tar ≈0,5 s.
-- **Toppstrøm og effekt.** Ved 28 V er toppstrømmen ≤ 27 mA, og motstanden tar ≤ 0,73 W i
-  ≈0,1 s. En 2512 på 1 W tåler det, også kontinuerlig hvis banken skulle kortslutte.
-- **Modellen.** LDO-en trenger ≥ 3 V inn for å lede. Mens banken er under ≈2,3 V, ser
-  motstanden derfor VIN − 3,35 V. Det er tatt med i tallene.
-- **Presisjon.** Sluttspenningen bestemmes av LDO-en og diodefallet, ikke av motstanden.
-  - TPS7A1601 har VREF 1,193 V (1,169–1,217 V). 1,1 MΩ / 243 kΩ gir 6,59 V.
-  - BAS116 faller ≈0,25–0,5 V ved µA–mA, med −2 mV/°C.
-  - Banken blir ≈6,05–6,3 V over −40…+65 °C. Det holder seg under TPS62842s anbefalte
-    maks på 6,5 V (absolutt maks 7 V).
-- **Er 6,5 V greit?** Ja, men design for 6,2 V nominelt.
-  - Banken er flere mF, så spisser når ikke bucken. Transienter fra VIN stoppes av TVS,
-    motstand og LDO.
-  - Energi per 47 µF/16 V-del: 0,43 mJ ved 5,5 V, 0,53 mJ ved 6,2 V (+23 %) og 0,56 mJ ved
-    6,4 V (+30 %).
-- **Plassering.** Motstanden står foran lader-LDO-en, ikke foran V_COMM. Da stjeler ikke
-  RS-485-sending ladestrøm.
-- **Kontinuerlig VIN.** Ladekjeden trekker bare LDO-Iq og vedlikeholdsstrøm til banken,
-  se kapittel 9.
+Motstanden virker ned til ≈7,6 V og tar ≤ 0,73 W ved 28 V. Det tåler ikke 0805-utgaven, som
+bare er for test ved VIN ≤ 12 V.
 
 **Motstand etter LDO-en i stedet (vurdert i rev 0.3).**
 
@@ -666,13 +856,13 @@ Tall fra `calc/capbank.py` (`charge_time_r`), med 30 × 47 µF/16 V og 0,5 mA la
 | 1 kΩ etter LDO | 5,49 V | 6 mA | 0,13 W | 3,9 s | 1,35 s |
 | 470 Ω etter LDO | 5,75 V | 13 mA | 0,27 W | 1,3 s | 0,28 s |
 | 220 Ω etter LDO | 5,88 V | 27 mA | 0,58 W | 0,56 s | 0,11 s |
-| 1 kΩ foran LDO (valgt), 9 V / 28 V | 6,1 V | 6 / 27 mA | ≈0 | 1,5 / 0,27 s | 0,14 / 0,02 s |
+| 1 kΩ foran LDO (rev 0.3), 9 V / 28 V | 6,1 V | 6 / 27 mA | ≈0 | 1,5 / 0,27 s | 0,14 / 0,02 s |
 
 - For å slå dagens løsning ved 9 V trengs ≈220 Ω etter LDO-en.
 - Da blir toppstrømmen 27 mA ved alle VIN, og varmen havner i LDO-en (MSOP-8) i stedet for
   i en 2512-motstand.
-- Motstanden foran LDO-en er beholdt. Laveste VIN bestemmer kravet, og høyere VIN gir bare
-  raskere lading.
+- Rev 0.4 bruker i stedet konstantstrøm foran LDO-en (over). Den gir ≈20 mA ved alle VIN,
+  uten at varmen havner i LDO-en.
 
 **Myk start via FB?**
 
@@ -680,8 +870,7 @@ Tall fra `calc/capbank.py` (`charge_time_r`), med 30 × 47 µF/16 V og 0,5 mA la
 - Rampen er eksponentiell, så den virker som en motstand etter LDO-en: lavere topp, men
   tregere slutt.
 - Den virker bare ved oppstart.
-- Motstanden foran LDO-en begrenser allerede toppstrømmen til ≤ 27 mA. Myk start er derfor
-  ikke tatt med.
+- CCR-en begrenser allerede toppstrømmen til ≤ 23 mA. Myk start er derfor ikke tatt med.
 
 Sammenligningen fra v0.2, med motstand etter LDO-en og konstantstrøm, for referanse:
 
@@ -773,7 +962,7 @@ Ved banktopp 6,2 V med TPS62840 og STM32U073. N er antall kondensatorer som tren
 **Forslag:**
 
 - **30 × 47 µF/16 V X5R 1210 ved 6,2 V.** Med STM32U073 gir det ≈95 min ved 25 °C, ≈25 min
-  ved 65 °C typ og ≈7 min i maks-hjørnet. Arealet er ≈500 mm² på baksiden, og indikativ
+  ved 65 °C typ og ≈7 min i maks-hjørnet. Arealet er ≈500 mm² (på forsiden, se 12), og indikativ
   kostnad ≈6 USD.
 - **Med STM32L07x** gir ≈20 stk 30 min ved 65 °C typ.
 - **100 µF/10 V 1210** kan halvere antallet hvis lekkasjetesten ved 65 °C er god.
@@ -854,8 +1043,9 @@ Der er utvalget lite.
 **Anbefaling:**
 
 - MLCC er fortsatt hovedløsningen: robust, ingen slitasje og nå målt lekkasje ved 25 °C.
-- Legg inn **footprint for én DMH** (20 × 20 mm, baksiden) på prototypen, med
-  ladespenningen valgbar med motstand (6,2 V MLCC / 4,2 V DMH). Da kan begge testes.
+- Prototypen har **J102**, to hull for en ekstern kondensator parallelt med banken, se 12.
+  Der kan en DMH kobles til ved test. Ladespenningen velges med R105 (6,2 V MLCC / 4,2 V
+  DMH). Da kan begge testes.
 
 ### 7.6 Referansedesign for MLCC-bank
 
@@ -993,20 +1183,21 @@ RTC-tillegget er antatt konstant over temperatur.
 | Funksjon | Pinner |
 |---|---|
 | TLV3691-utgang til LPTIM1_IN1 | 1 |
-| ADC: WD_SIG, WD_EXC (VDD via VREFINT internt) | 2 |
+| ADC: WD_SIG, WD_EXC, VIN_SENSE (valgfri, DNP) (VDD via VREFINT internt) | 3 |
 | GPIO: WD_EXC_DRV, VIO_COMM, VIN_DET (EXTI), SDI12_OE, COIL_TEST | 5 |
 | LPUART1 RS-485: TX, RX, DE (eller GPIO) | 3 |
 | USART2 SDI-12: TX, RX (RX også EXTI) | 2 |
 | LSE (PC14/PC15) | 2 |
 | SWD, NRST (+ spenningsvakt), BOOT0 | 4 |
 | Debug-UART (valgfri) | 2 |
-| **Sum** | **≈21 av ≈37–44 I/O** |
+| **Sum** | **≈22 av ≈37–44 I/O** |
 
-- **VIN_DET** ligger på PA0 (WKUP1, ADC_IN0). I Stop brukes EXTI på begge flanker.
+- **VIN_DET** ligger på PA0 (WKUP1, ADC_IN0) og drives av komparatoren U104. I Stop brukes
+  EXTI på begge flanker.
   - Signalet er aktivt høyt, så WKUP1 (stigende flanke) vekker også fra Standby når VIN
     kommer.
-  - En stigende flanke bekreftes med ADC-en (> 1,6 V), se 6.4.
-- **LSE-krystall:** velg CL 4–7 pF og ESR ≤ 50 kΩ, og test oppstart ved −40 °C.
+  - Flanken trenger ingen bekreftelse. Den kommer først når VIN_P er over ≈6,75 V, se 6.4.
+- **LSE-krystall:** se 8.7.
 
 ### 8.6 Andre leverandører
 
@@ -1051,6 +1242,63 @@ EFM32PG23, AVR DD, PIC18-Q84 og RE01 er ikke vurdert, fordi vi ikke fikk tak i d
   Ønsker man å bytte økosystem, er Renesas RA2L1 det mest interessante alternativet (ARM,
   1,6–5,5 V, 32 kB SRAM). Den bør i så fall være med i varmetesten (EK-RA2L1).
 
+### 8.7 LSE-krystall og drivstyrke
+
+**Kort svar.** Velg en krystall med lav CL og lav ESR, og kjør LSE-driveren ett hakk over
+laveste nivå. Det koster anslagsvis under 0,1 µA og gir god margin for kald oppstart.
+
+**Hvorfor krystaller sliter i kulde.**
+
+- En 32 kHz-oscillator starter bare hvis forsterkeren gir mer forsterkning (gm) enn krystallen
+  taper (gmcrit).
+- ESR stiger i kulde. Med liten margin starter oscillatoren sakte, eller ikke i det hele tatt,
+  ved −40 °C.
+
+**ST-kravet (AN2867 §3.4).**
+
+- Kravet: gmcrit = 4 · ESR · (2πf)² · (C0 + CL)², og forsterkningsmarginen gm / gmcrit skal
+  være ≥ 5.
+- STM32L0 oppgir Gm_crit_max (= gm / 5) for hvert drivnivå (DS10690, tabell 45).
+- Tabellen viser margin = 5 · Gm_crit_max / gmcrit:
+
+| LSEDRV | Gm_crit_max | ABS07-120 (6 pF, ESR 55–60 kΩ, gmcrit ≈0,48–0,53 µA/V) | NX3215SE (6 pF, ESR 40 kΩ, gmcrit ≈0,33–0,36) | Vanlig 7 pF / 70 kΩ (gmcrit ≈0,76–0,80) |
+|---|---:|---|---|---|
+| 00 low | 0,5 µA/V | ≈4,7–5,2: for lite | ≈7–7,5 | ≈3: for lite |
+| 01 medium-low | 0,75 µA/V | **≈7–8** | ≈10–11 | ≈4,7–4,9: for lite |
+| 10 medium-high | 1,7 µA/V | ≈16–18 | ≈24–26 | ≈11 |
+| 11 high | 2,7 µA/V | ≈26–28 | ≈38–41 | ≈17–18 |
+
+**Valg (rev 0.4).**
+
+- **Krystall:** Abracon ABS07-120-32.768KHZ-T (3215, CL 6 pF, ESR ≤ 60 kΩ). Den er på lager
+  hos både LCSC og DigiKey. NDK NX3215SE (ESR 40 kΩ) gir mer margin, men er bare på lager hos
+  DigiKey nå.
+- **Fotavtrykk:** endret fra 2012 til 3215. 3215-krystaller har lavere ESR og er lettere å
+  lodde.
+- **Lastkondensatorer:** 6,8 pF C0G. Med ≈2,5 pF strøkapasitet gir det CL ≈ 3,4 + 2,5 ≈ 5,9 pF.
+- **Drivstyrke:**
+  - Start på high (11) for rask og sikker oppstart, og sett medium-low (01) etter LSERDY.
+  - AN4467 og ST (RM0377 §7.2.5) sier at LSEDRV kan endres mens LSE går. Bekreft i RM0377 før
+    firmware skrives.
+  - Viser kuldetesten at medium-low er for svakt, brukes medium-high hele tiden (margin ≈16).
+
+**Hva koster sterkere driv?**
+
+- ST oppgir bare low drive for L071: 0,11 µA ved 1,8 V (DS10690, tabell 40). Strøm per drivnivå
+  står ikke i databladet.
+- gm øker fra low via medium-low og medium-high til high: 2,5 / 3,75 / 8,5 / 13,5 µA/V
+  (AN2867, tabell 5). Hvis driverstrømmen skalerer med gm, koster medium-low ≈0,05 µA mer,
+  medium-high ≈0,25 µA og high ≈0,5 µA. Det er et anslag og må måles på prototypen.
+- Til sammenligning bruker hele kortet ≈1,2 µA ved 25 °C og ≈3 µA ved 65 °C. Medium-low
+  koster altså under 5 %.
+
+**Layout og test.**
+
+- Krystallen skal sitte nær PC14/PC15, med jordet guard rundt og ingen signaler under.
+  Konformt belegg hindrer fuktlekkasje, som demper oscillatoren.
+- Test kaldstart ved −40 °C i fryser, 20–50 starter på medium-low, og mål starttiden (typisk
+  2 s).
+
 ---
 
 ## 9. Strømbudsjett
@@ -1076,19 +1324,20 @@ EFM32PG23, AVR DD, PIC18-Q84 og RE01 er ikke vurdert, fordi vi ikke fikk tak i d
 
 | Post | 25 °C | 65 °C |
 |---|---:|---:|
-| Lader-LDO Iq (TPS7A16-klassen) | 5,0 µA | 5,0 µA |
+| Lader-LDO Iq (TPS7A1601A) | 5,0 µA | 5,0 µA |
 | Vedlikeholdsstrøm til banken (MCU, buck, lekkasje) | 0,5 µA | 1,6 µA |
-| LDO 5 V Iq (TPS7A16-klassen) | 5,0 µA | 5,0 µA |
-| VIN-deteksjon (680 kΩ + 430 kΩ fra V_COMM) | 4,5 µA | 4,5 µA |
+| LDO 5 V Iq (ICW1261) | 2,3 µA | 2,3 µA |
+| VIN-deteksjon: inngangsdeler 2,2 MΩ + 470 kΩ (8,9 µA ved 24 V), referanse (1,7 µA), utgangsdeler (3,0 µA) og TLV3691 | 13,7 µA | 13,7 µA |
 | MAX3471 med mottaker på | ≈3 µA | ≈3 µA |
 | Nivåskiftere (TXU0304 + 2 × TXU0101) | ≈2 µA | ≈2 µA |
 | TVS på VIN (anslag) | 0,5 µA | 0,5 µA |
-| **Sum** | **≈20,5 µA** | **≈21,6 µA** |
+| **Sum (24 V)** | **≈27,0 µA** | **≈28,1 µA** |
 
-Ved 25 °C gir det ≈0,25 mW ved 12 V, ≈0,49 mW ved 24 V og ≈0,57 mW ved 28 V, godt under
-kravet på 1 mA. Strømmen er uavhengig av VIN, fordi alt går gjennom lineære LDO-er. Med
-THVD2410V ville summen blitt ≈1,8 mA. Delingen på V_COMM kan økes for å spare et par µA,
-men PG lekker opptil ≈1 µA, så den bør ikke gå over noen MΩ. Strøm under sending,
+Ved 25 °C blir det 22,5 µA (≈0,27 mW) ved 12 V, 27,0 µA (≈0,65 mW) ved 24 V og 28,5 µA
+(≈0,80 mW) ved 28 V, godt under kravet på 1 mA. Bare inngangsdeleren til komparatoren ligger
+direkte på VIN_P. Resten går gjennom lineære LDO-er og er nesten uavhengig av VIN. Med THVD2410V
+ville summen blitt ≈1,8 mA. Inngangsdeleren kan gjøres høyohmigere for å spare noen µA, mot mer
+følsomhet for fukt og lekkasje. Strøm under sending,
 ≈25–60 mA på en terminert buss, kommer i tillegg, men bare i millisekunder.
 
 ---
@@ -1097,28 +1346,90 @@ men PG lekker opptil ≈1 µA, så den bør ikke gå over noen MΩ. Strøm under
 
 | Klemme | Trussel | Vern (forslag) |
 |---|---|---|
-| VIN (9–28 V) | Omvendt polaritet, overspenning, surge, EFT, ledet RF | PTC 0,1–0,2 A (≥ 60 V). Schottky 60 V (SS16-klasse) eller P-FET. TVS SMBJ28A (SMBJ30A ved ladespenning over 28 V). Ferritt + 100 nF. LDO-er som tåler 60 V, og 1 kΩ foran lader-LDO-en |
-| GND | Jordløft, surge-retur | Bred kobberflate. Surge ledes utenom analogdelen |
-| RS-485 A/B | Feilkobling til VIN, surge, ESD | PTC 0,1 A / 60 V i A og B, og SM712-klasse TVS foran MAX3471, se 6.2 |
-| SDI-12 DATA | Feilkobling til VIN (begge polariteter), surge, ESD | 510 Ω + 7,5 V zener + 1 kΩ (2512). Bidireksjonal TVS SMAJ30CA ved klemmen |
-| EARTH / skjerm | Statisk utladning fra sensorhodet, lynindusert surge | Egen EARTH-flate. Mot GND: plass til GDT (90 V) eller TVS, 1 MΩ ∥ 4,7 nF (2 kV), eller 0 Ω. Valg etter EMC-test. Potmeterets drain-ledning (GND-punktet) kobles til EARTH |
-| Spole (RED, WS-BLK) | ESD ved berøring, ±8 V ved 100 m/s | Ingen egne deler: serie-R 470 kΩ (1206) begrenser til ≤ 17 mA inn i BAS116-klemmene og TLV3691, se 4.3 |
-| Potmeter (WHT, GRN, WD-BLK) | ESD | TPD1E01B04-klassen (±3,6 V, ≤ 10 nA). 100 Ω i EXC og 1 kΩ i SIG |
+| VIN (9–28 V) | Omvendt polaritet (≤ 24 V), overspenning, surge, EFT, ledet RF | Toveis TVS SMAJ28CA rett på klemmen, foran SS16, så begge polariteter klemmes. SS16 sperrer omvendt polaritet. Ferritt + 100 nF. LDO-er som tåler 60 V, og konstantstrømdiode (45 V) foran lader-LDO-en |
+| GND | Jordløft, surge-retur | Bundet til EARTH ved klemmen (R115, 0 Ω 0603). Surgestrømmen går fra klemmen via TVS-ene og R115 ut på EARTH, langs kortkanten og utenom MCU og analogdel |
+| RS-485 A/B | Surge, ESD (feilkobling til VIN tåles ikke) | 10 Ω 0603 (pulsfast) i A og B, og SM712-klasse TVS foran MAX3471, se 6.2 |
+| SDI-12 DATA | Kortvarig feilkobling til VIN (±24 V), surge, ESD | 510 Ω + 7,5 V zener + 1 kΩ (1210). Toveis TVS SMAJ28CA ved klemmen |
+| EARTH / skjerm | Statisk utladning fra sensorhodet, lynindusert surge | Bundet til GND ved klemmen (R115). R115 kan tas ut for å teste med flytende GND. Se 10.1 |
+| Spole (RED, WS-BLK) | ESD ved berøring, ±8 V ved 100 m/s | Ingen egne deler: serie-R 470 kΩ (0805, pulsfast) begrenser til ≤ 17 mA inn i BAV199 og TLV3691, se 4.3 |
+| Potmeter (WHT, GRN, WD-BLK) | ESD | PESD5V0S2BT (SOT-23, to kanaler, toveis 5 V). 100 Ω i EXC og 1 kΩ i SIG |
 
-**Feilkoblingsmatrise** (skal tåles uten skade, opp til 28 V):
+**Feilkoblingsmatrise.** Feilkobling er høyst 24 V og kortvarig. Dette skal tåles uten
+skade:
 
-- VIN ↔ GND byttet.
+- VIN ↔ GND byttet. SS16 sperrer, og den toveis TVS-en leder ikke.
 - VIN på SDI-12, også med omvendt polaritet.
-- VIN på A eller B. PTC-en løser ut, men mot et stivt batteri kan SM712 måtte byttes, se 6.2.
 - A ↔ B byttet. Gir ingen skade, bare ingen kommunikasjon.
 - SDI-12 koblet til A eller B.
-- VIN på EARTH. PTC-en løser ut hvis EARTH er koblet til GND.
+
+Dette tåles ikke:
+
+- **VIN på A eller B.** R408/R409 (10 Ω 0603) brenner av, og SM712 kan svikte, se 6.2.
+- **VIN på EARTH.** Med R115 montert kortslutter det loggerens forsyning til GND.
+  - Loggerens sikring eller strømgrense må ta det, og R115 (0603) brenner av.
+  - Er PLS-ens 0 V jordet, skjer det samme via mastejorden uansett hva kortet gjør.
 
 **EMC:**
 
 - Mål på EN 61326-1 industrimiljø.
 - Tester: IEC 61000-4-2 (±8 kV kontakt), -4-3, -4-4, -4-5 og -4-6.
 - **Konformt belegg** er påkrevd (kapittel 12).
+
+### 10.1 Jord, EARTH og lyn
+
+**Hva skjer ved et nedslag i nærheten?**
+
+- Lynstrømmen går i jorda og løfter potensialet rundt masta i forhold til loggerens jord, ofte
+  med flere kV i noen µs.
+- Magnetfeltet induserer i tillegg spenning i kabelsløyfen.
+- Kabelen bærer loggerens potensial opp til kortet. Sensorhodet, masta og EARTH-ledningen følger
+  mastejorda.
+- Det som dreper sensorer, er spenningen *mellom* disse to.
+
+**Tre strategier:**
+
+| Strategi | Hvordan | Ved lyn | Ved normal drift | Vurdering |
+|---|---|---|---|---|
+| **A. GND bundet til EARTH ved klemmen** (valgt) | 0 Ω fra GND til EARTH. Alle linjer klemmes med TVS til samme punkt | Kort, sensor og mast har samme potensial. TVS-ene ved klemmen tar surgen, og den går tilbake i kabelen mot loggeren | Jordsløyfe hvis loggerens 0 V også er jordet | Enklest og mest robust. Standard praksis: utjevning ved inngangen (IEC 62305-4) |
+| **B. Flytende GND** (bare for test) | R115 tas ut. GDT-plassen (D104) er fjernet for å spare plass | Kortet flyter, og ved et jordløft over ≈2 kV slår det over et tilfeldig sted, som med RC-leddet i rev 0.3 | Ingen jordsløyfe | Bare for å finne ut om jordstrømmer forstyrrer SDI-12. Trengs B i drift, må en GDT inn igjen |
+| **C. Galvanisk isolasjon** | Isolert DC/DC og isolatorer | Tåler kV mellom sidene | Ingen sløyfe | Koster mA i hvilestrøm, og sensorhodet ligger uansett på mastepotensial. Passer ikke her |
+
+**Rev 0.3 brukte RC-leddet 1 MΩ ∥ 4,7 nF (2 kV).** Det var det dårligste valget for lyn.
+
+- Kortet flyter, så ved et jordløft over ≈2 kV slår det over et tilfeldig sted. Det er gjerne
+  gjennom sensorhodet eller kondensatoren.
+- RC-leddet er derfor fjernet.
+
+**Hva med PLS-siden?** GND og jord er ofte, men ikke alltid, koblet sammen der. Med strategi A
+gjelder:
+
+- **PLS-ens 0 V er flytende:** ingen sløyfe. Kortet gir PLS-en et jordreferansepunkt via masta.
+- **PLS-ens 0 V er jordet:** det blir en jordsløyfe gjennom GND-lederen.
+  - RS-485 er differensiell og tåler −7…+12 V fellesmodus. SDI-12 tåler noen hundre mV.
+  - Det er bare et problem ved store jordstrømmer. Da må strategi B, med GDT, vurderes.
+
+**Hva beskytter best mot lyn?** I rekkefølge etter effekt:
+
+1. **Installasjonen.**
+   - Skjermet kabel, med skjermen koblet til EARTH ved sensoren og til jord ved loggeren.
+     Jording i begge ender skjermer best mot lyn.
+   - Kabelen legges langs masta og helst nedgravd eller i metallrør.
+   - Kort og direkte jordforbindelse fra masta til jordspyd, og felles jord for mast og logger
+     hvis det er mulig.
+2. **Overspenningsvern (SPD) ved loggeren** på alle ledere. Det beskytter loggeren og begrenser
+   hva kabelen kan føre med seg.
+3. **På kortet:**
+   - GND bundet til EARTH ved klemmen, og alle linjer klemt med TVS til samme punkt.
+   - Seriemotstand foran følsomme deler: 10 Ω i A og B, 1 kΩ i SDI-12 og 470 kΩ på spolen.
+     VIN har ingen seriemotstand.
+   - TVS foran polaritetsdioden, så også negative surger klemmes.
+   - Kort og bred kobberforbindelse fra TVS-ene til R115 og EARTH. Surgestrømmen skal gå langs
+     kortkanten ved klemmen, ikke under MCU-en eller den analoge delen.
+   - D102 og D403 er SMA (400 W) for å spare plass. Større TVS gir mer margin, men krever
+     større puter (SMBJ28CA, 600 W).
+
+**Kostnaden ved strategi A:** VIN feilkoblet til EARTH kortslutter loggerens forsyning via R115,
+se feilkoblingsmatrisen.
 
 ---
 
@@ -1193,38 +1504,112 @@ Med MCU-en på 16–56 MHz tar det noen få ms, så energi spiller ingen rolle h
 
 ## 12. Mekanikk og layout
 
-- **Hull og keep-out.**
-  - Hullsentre: (3,5; 3,5), (47,5; 3,5) og (25,5; 73,5) mm.
-  - Bak: keep-out Ø8 mm for bossene (Ø7 mm).
-  - Foran: keep-out Ø7 mm for skruehodene (4-40 pan head).
-  - Ikke-plettert eller jordet hull etter valgt jordingsfilosofi.
-- **Komponenter på baksiden.** Alle SMD-komponenter legges på baksiden, med maks 6 mm
-  høyde. 1210-MLCC er ≈2,5–2,7 mm, SMB-TVS ≈2,4 mm og buck-spolen ≈1 mm.
-  - **Ved skruehodene** (≈Ø12 mm sone rundt hvert, anslått y ≈ 45–50 mm og x ≈ 17,5 og
-    33,5 mm) er det bare ≈3–4 mm fritt. Legg bare lave komponenter der, eller hold det
-    fritt.
-  - **Øverst i senter**, foran ledningshullet med tre skruer, må ledningene ha plass. Hold
-    området fritt for høye komponenter.
-- **Forsiden** får rekkeklemmen (THT), loddepunktene for de interne ledningene (THT, samme
-  rekkefølge som originalen), SWD-pads, testpunkter og merking. Én reflow på baksiden, og
-  THT-lodding av klemmen.
-- **Rekkeklemme:** 6-polet skrueklemme med 5,0 mm pitch, eventuelt plugbar med skrueflens.
-  Klemmene er VIN, GND, A, B, SDI-12 og EARTH. Høyden må passe innenfor ≈15 mm.
-- **MLCC-banken (≈30 × 1210, ≈500 mm²):**
-  - Plasser den i midtfeltet over skruehodene, y ≈ 15–40 mm, og eventuelt på sidene av dem.
-  - Hold ≥ 5 mm fra hull og kortkant, og orienter kondensatorene parallelt med kortsiden.
-  - Unngå 1812 og større.
-  - Plass til én Murata DMH (20 × 20 mm) som monteringsvalg.
-- **Soner:**
-  - VIN-vern og kommunikasjon nær klemmen.
-  - Analog front-end og MCU nær loddepunktene øverst.
-  - Jordplan under analogdelen. VIN- og surgestrøm skal ikke gå forbi analogdelen.
-- **Høyimpedante noder** (bias, komparatorinngang, 10–22 MΩ):
-  - Legg guard-ring rundt nodene.
-  - **Konformt belegg er påkrevd**, fordi boksen får kondens. Masker loddepunkter og klemme.
-- **Målepunkter for µA-måling.** 0 Ω eller loddebro i serie med 2,0 V-skinnen og banken, og
-  testpunkter på V_BANK, +2V0, komparatorutgang og VIN-deteksjon.
-- **Programmering:** Tag-Connect TC2030 på forsiden.
+Layouten er startet i `pcb/pcb.kicad_pcb`. Skriptet `pcb/tools/gen_pcb.py` lager kortomriss,
+hull, keep-out, lagoppsett, nettklasser og plassering fra nettlisten. Rutingen gjøres for hånd
+i KiCad. Skriptet nekter å overskrive et kort som har baner, med mindre det kjøres med
+`--force`. DRC er ren, med unntak av forbindelsene som ikke er rutet ennå.
+
+Koordinatene er i mm fra øvre venstre hjørne, sett forfra (fra siden med rekkeklemmen).
+
+- **Kortet.** 51 × 77 mm, 1,6 mm tykt, hjørneradius 3 mm.
+  - Hullsentre: (3,5; 3,5), (47,5; 3,5) og (25,5; 73,5).
+  - Bak: keep-out Ø8 mm for bossene (Ø7 mm). Foran: Ø7 mm for skruehodene (4-40 pan head).
+- **4 lag:** signal (forside), forsyning, GND-plan, signal (bakside).
+  - **Helt GND-plan rett over baksiden**, der kretsen står. ESD og surge fra klemmen får kort
+    returvei til TVS-ene og EARTH, og planet skjermer 10–22 MΩ-nodene (spolebias og
+    komparatorinngangene) mot bucken og kommunikasjonen.
+  - Alle SMD-ene står på baksiden. Med 2 lag måtte jordplanet deles opp av baner, og det
+    er det vi vil unngå her.
+  - Forsyningslaget tar V_BANK, +2V0 og V_COMM som flater.
+  - Merkostnaden er liten for et så lite kort.
+- **Forsiden** (≈15 mm fritt) har bare hull og puter, ingen SMD:
+  - **Loddepunkter** for de seks interne ledningene øverst, y = 4 mm og 5 mm deling, i samme
+    rekkefølge som på originalkortet: EARTH, WS-BLK, WD-BLK, GRN, WHT og RED. Ledningene kommer
+    gjennom hullene bakfra og loddes på forsiden. Hullene er 0,9 mm (22 AWG).
+  - **Rekkeklemmen** J101 midt på, med pinne 1 (VIN) ved (12,8; 33) og 5,08 mm deling.
+    Ledningene går inn nedenfra (mot H3) og skruene er på toppen, sjekket i 3D-visning.
+    Merkingen under er VIN, GND, A, B, SDI-12 og EARTH.
+  - **Testpunkter** i én rad under klemmen (y = 45), merket med funksjon: VIN (VIN_P),
+    5V (V_COMM), BANK, 2V0 og GND til venstre, PA9, PA10 og CMP (komparatorutgangen) til
+    høyre.
+  - **J102 (EXT C)**, to hull med 2,54 mm deling nede til venstre, ved (2,0; 69). Her kan en
+    ekstern kondensator (for eksempel DMH) kobles parallelt med banken ved test. Pluss er
+    øverst. Ikke montert.
+  - **TC2030** (J201) nede til høyre, ved (45,5; 71).
+- **Baksiden: alle SMD-er** (maks 6 mm). Delene er gruppert etter funksjon:
+  - Feltlinjene og vernet ligger ved klemmen.
+  - Analogdelen ligger ved sensorledningene.
+  - Forsyning, MCU og kommunikasjon ligger lengst unna, i nedre halvdel.
+
+  Sett forfra, ovenfra og ned:
+  - **y 6–17, sensor, rett under loddepunktene.**
+    - Spole-front-end (R301/R302, D303, U301, C301–C303 og R303–R305) under EARTH og
+      WS-BLK. CMP_P og CMP_N går som to parallelle «skinner», med C301 og D303 stående
+      på tvers. Da krysser de høyimpedante nodene aldri hverandre. RED hentes fra J301 på
+      forsiden.
+    - Potmeterdelen (D305, R306–R309, C304 og C305) rett under GRN og WHT.
+  - **y 17–31, hele MLCC-banken** (30 × 1210) i én blokk på 8 × 4, med 4,8 × 3,4 mm deling.
+    De to tomme plassene er hjørnene i øverste rad.
+    - Annenhver kolonne er snudd 180°, så like nett står mot hverandre: V G | G V | V G …
+    - To naboputer kan da dele én via til VBANK-flaten (In1) eller GND-planet (In2).
+  - **y 33–41, inngangsvern rett under klemmepinnene.** Hver del står ved sin pinne:
+    - D101 og D102 ved VIN, med FB101 helt til venstre.
+    - R408/R409 og D401 (SM712) ved A og B.
+    - D403 og R406 ved SDI-12.
+    - R115 ved EARTH.
+  - **y 41–70, venstre side.** VIN-deteksjon (U104), så laderen (D105, U102 og D103), så
+    bucken (U103 og L101).
+  - **y 47–67, midten.** MCU-en (U201), med krystallen (Y201) på oversiden, vekk fra bucken,
+    og avkoblingen rundt.
+  - **y 41–67, høyre side.** 5 V-LDO (U101), så SDI-12 (U403/U404, D402 og R403–R407), så
+    RS-485 (U401/U402).
+  - **Keep-out for komponenter** (regelområder i KiCad, baner og via er tillatt): skruehodene
+    i midten, r = 4,5 mm rundt (18,6; 45,7) og (32,4; 45,7). Ledningene bak kortet er ingen
+    begrensning.
+- **Bucken (TPS62842) er plassert etter databladet** (SLVSEC6D, 11.1):
+  - U103 er snudd slik at VIN, EN og GND vender mot venstre, og SW, VOS og VSET mot høyre
+    (mot MCU-en).
+  - Inngangskondensatoren C107 står rett over VIN og GND (≈2 mm). Databladet kaller dette den
+    viktigste plasseringen.
+  - L101 står rett ved SW (≈2 mm). Utgangskondensatoren C108 står ved utgangen til L101.
+  - VOS går rett opp til C108, bort fra SW-banen.
+  - R108 (VSET) står ved pinne 4, og R107/R109 (0 Ω målepunkter) før og etter.
+  - Bucken står nederst til venstre, ≈50 mm fra spole-front-enden og ≈8 mm fra MCU-en.
+- **Banken og bøyning.** Kortet holdes i tre hull, og klemmen står midt imellom. Når
+  klemmeskruene trekkes til, bøyer kortet seg langs y.
+  - Kondensatorene ligger derfor med lengdeaksen langs x, på tvers av bøyningen.
+  - Støtt kortet under klemmen ved montering.
+  - Vurder MLCC med myk terminering.
+  - Å snu kondensatorene 90° gjør ikke rutingen enklere. Hver kondensator kobles bare med via
+    til planene, og signalene fra analogdelen kan gå på forsiden (F.Cu), som er nesten tom.
+- **Nettklasser (bane / avstand):**
+  - Power 0,5 / 0,15 mm.
+  - Field (feltnett mot klemmen og loddepunktene) 0,4 / 0,25 mm.
+  - HighZ (10–22 MΩ) 0,2 / 0,25 mm.
+  - Default 0,2 / 0,15 mm.
+  - 0,25 mm er det pinnene med 0,65 mm deling tillater. Med konformt belegg krever IPC-2221
+    0,13 mm opp til 50 V.
+- **Gjenstår før ruting:**
+  - **Mål skruehodene bak kortet.** De er bare anslått fra bildet, ±2 mm.
+  - 27 referanser i de tetteste områdene står bare på Fab-laget. Flytt dem for hånd hvis de
+    skal på silketrykket.
+- **Ved ruting:**
+  - D105 (CCR, SOD-123) får mest mulig kobber, helst ≥ 300 mm² med termiske vias til et plan.
+    Se 7.1.
+  - TVS-ene, R115 og EARTH kobles med kort og bred kobber rett under klemmen. Da går
+    surgestrømmen ikke gjennom resten av kortet.
+  - Legg guard-ring rundt de høyimpedante nodene.
+  - **Konformt belegg er påkrevd**, fordi boksen får kondens. Masker loddepunkter, klemme,
+    J102 og TC2030.
+  - R107 og R109 (0 Ω) er målepunkter for strømmen i banken og på +2V0.
+  - **Bucken:**
+    - Kort og bred SW-bane fra pinne 2 til L101.
+    - GND-flate på baksiden under U103 som binder C107-GND, pinne 8, pinne 3 (MODE), den
+      termiske puten og C108-GND. Legg flere vias til GND-planet, også i den termiske puten.
+    - Ingen andre signaler under SW-noden.
+  - **Banken:** én via per par av like puter, til VBANK-flaten og GND-planet.
+  - **Signaler fra analogdelen** (COMP_OUT, WD_SIG, WD_EXC_DRV og WD_EXC_SENSE) og RED fra
+    J301 kan gå på forsiden.
 
 ---
 
@@ -1235,64 +1620,72 @@ Med MCU-en på 16–56 MHz tar det noen få ms, så energi spiller ingen rolle h
 | 1 | **MCU-ens Stop-strøm ved 50–65 °C** | L0-valget bygger på datablad: ≈1,8 µA for L0 mot ≈3,8 µA for U073 typ ved 65 °C | Varmetest av L073- og U083-Nucleo før skjemaet låses. Test BOR-løsningen (av + vakt, eller på + 2,0 V) |
 | 2 | **MLCC-lekkasje ved 65 °C** | 25 °C er nå målt (≈3–4 nA per 100 µF). Temperaturfaktoren er antatt | Testkupong med 10 stk per kandidat, ladet til 6,2 V. Logg spenningen med høyimpedant buffer ved 25 og 65 °C, også med 10-min påfyllssyklus |
 | 3 | **Drifttidskrav kontra temperatur** | 30 min ved 65 °C krever ≈2× bank mot 15 min | Avklar kravet |
-| 4 | **Superkondensator (DMH)**, hvis den vurderes | Lekkasje, levetid ved 65 °C, kaldstart og mekanikk er ukjent | Footprint på prototypen. Mål lekkasje over tid og ved 65 °C, og test vibrasjon |
+| 4 | **Superkondensator (DMH)**, hvis den vurderes | Lekkasje, levetid ved 65 °C, kaldstart og mekanikk er ukjent | Koble en DMH til J102 på prototypen. Mål lekkasje over tid og ved 65 °C, og test vibrasjon |
 | 5 | **Spoleamplitude** | ≈16 V p-p ved 100 m/s er forventet | Mål med anemometerdrift 18802 opp til 15 000 rpm |
 | 6 | **Komparator: falske pulser ved stille vær** | 17 mV fast hysterese | Propell låst, CPU- og UART-aktivitet, EFT og RF på kabelen: telleren skal stå stille. Footprint for ekstra hysterese |
-| 7 | **RS-485 med MAX3471** | Ikke feiltålende i seg selv. Enkeltkilde | Test surge, ESD og feilkobling til 24–28 V med PTC + SM712. Hvis SM712 ikke overlever: TBU, eller THVD2410V hvis kontinuerlig drift ikke trengs |
+| 7 | **RS-485 med MAX3471** | Ikke feiltålende i seg selv. Enkeltkilde. VIN på A/B brenner R408/R409 | Test surge og ESD med 10 Ω (pulsfast 0603) + SM712. Trengs feiltoleranse: TBU, eller THVD2410V hvis kontinuerlig drift ikke trengs |
 | 8 | **Vekking fra Stop på LPUART1** | Første byte i en Modbus-ramme må ikke gå tapt | Test ved 9600, 19 200 og 38 400 baud. Reserve er (LP-)Sleep ved kontinuerlig VIN |
 | 9 | **ADC-booster ved VDDA < 2,4 V** | ≤ 250 µA og ≤ 240 µs per måling | Mål. Test nøyaktighet med og uten booster |
-| 10 | **LSE-oppstart ved −40 °C** | Liten margin i low drive | Krystall med lav CL og lav ESR. Test i fryser |
-| 11 | **Varme i strømkilden ved 28 V** | ≈0,5 W ved kaldstart | Velg kapsling og kobberflate. Mål temperatur |
+| 10 | **LSE-oppstart ved −40 °C** | Margin ≈7 ved medium-low (ST krever ≥ 5) | ABS07-120 (6 pF). Start på high, så medium-low. Test i fryser, se 8.7 |
+| 11 | **CCR-en (D105, NSI45020A i SOD-123)** | 45 V maks mot ≈45 V TVS-klemming. 0,54 W kontinuerlig hvis banken kortsluttes, som SOD-123 ikke tåler ved 65 °C | Mest mulig kobber. Surgetest med tom og full bank. Mål temperatur ved kaldstart. NSIC2020JBT3G (SMB, 120 V) er reserven, men krever større puter |
 | 12 | **SDI-12-timing og slew** | Svar innen 15 ms. Slew ≤ 1,5 V/µs | Test mot ekte logger. Juster 3,3–6,8 nF |
-| 13 | **Sprekker i MLCC-banken** | Vibrasjon og termosykling | Følg layoutreglene. Termosykle prototypen |
+| 13 | **Sprekker i MLCC-banken** | Vibrasjon, termosykling og bøyning når klemmeskruene trekkes til (banken står rett ved klemmen) | Lengdeakse langs x. Støtt kortet ved skruing. Vurder myk terminering. Termosykle prototypen |
 | 14 | **Fukt og kondens** | 22 MΩ-noder | Konformt belegg, fuktkammer |
-| 15 | **Jord og surge** | EARTH er koblet til monteringsposten | GDT/TVS, RC eller 0 Ω mellom EARTH og GND, valgt etter test |
-| 16 | **Mekanikk** | Skruehodene og ledningshullet er bare anslått fra bildet | Mål posisjon, diameter og høyde |
-| 17 | **Tilgjengelighet** | NRND-deler (GRM32ER61C476ME15 m.fl.). MAX3471 er enkeltkilde | Velg aktive MPN-er med to kilder |
+| 15 | **Jord og surge** | EARTH er koblet til monteringsposten. R115 (0 Ω 0603) og R408/R409 (10 Ω 0603) tar surgestrømmen | GND bundet til EARTH (R115). Surgetest, og sjekk at 0603-delene overlever, se 10.1 |
+| 16 | **Mekanikk** | Skruehodene er bare anslått fra bildet | Mål posisjon, diameter og høyde |
+| 17 | **Tilgjengelighet** | ICW1261 finnes bare hos LCSC (MCP1792 er reserve hos DigiKey). DigiKey mangler 47 µF 1210. MAX3471 er enkeltkilde | Bestill tidlig, kjøp banken hos LCSC. Se [`bom.md`](bom.md) |
 | 18 | **Potmeter: dødsone og slitasje** | Flytende wiper i 5° | Test på vinkelbenk |
+| 19 | **VIN_DET-terskel** | Bare intern hysterese (≈0,1 V). Vinduet er 6,3–7,1 V på VIN_P i verste fall med 1 % motstander | Mål terskelen og se etter pendling på prototypen. 0,1 % på R112, R113, R116 og R117 gir ≈6,3–6,65 V. R114 kan monteres for mer hysterese, se 6.4 |
+| 20 | **SS16 (D101) ved negativ surge** | Toveis D102 klemmer til ≈−45 V. Med 24 V på VIN_P ser SS16 opptil ≈69 V i sperreretning (maks 60 V) | Bytt til 100 V Schottky i SMA (for eksempel SS110), eller surgetest. Se 7.1 |
 
 ---
 
 ## 14. Komponentforslag (BOM-utkast)
 
+Full stykkliste med bestillingsnumre, pris, lager og håndlodding står i [`bom.md`](bom.md).
+
 | Funksjon | Forslag | Alternativ | Merknad |
 |---|---|---|---|
-| MCU | STM32L071CZT6 (LQFP48, 192 kB flash, 20 kB SRAM, 6 kB EEPROM) | STM32U073CBT6 på samme footprint | Bekreftes med varmetest |
+| MCU | STM32L071CZT6 (LQFP48, 192 kB flash, 20 kB SRAM, 6 kB EEPROM) | STM32L071CBT6 (128 kB, billigere og bedre på lager), STM32U073CBT6 | Bekreftes med varmetest |
 | Spenningsvakt | Ingen: BOR på + 2,0 V-skinne (1,9 V i v0.4–v0.5) | Nanopower-vakt (TPS3839-klassen) med BOR av | |
-| Komparator | TI TLV3691 (SC70-5) | – | 75 nA, 17 mV hysterese |
-| 32 kHz krystall | CL 4–7 pF, ESR ≤ 50 kΩ | | Test ved −40 °C |
-| Klemmedioder spole | 2 × BAS116 (antiparallelle) | BAS416 | |
+| Komparator | 2 × TI TLV3691 (SC70-5): U301 for spolen, U104 for VIN-deteksjon | – | 75 nA, 17 mV hysterese |
+| 32 kHz krystall | Abracon ABS07-120 (3215, CL 6 pF) + 2 × 6,8 pF C0G | NDK NX3215SE (6 pF, ESR 40 kΩ) | LSEDRV medium-low, se 8.7 |
+| Klemmedioder spole | BAV199 (SOT-23, to dioder, koblet antiparallelt) | 2 × BAS116 | |
 | Buck 2,0 V | TPS62842DGR (HVSSOP-8) + 2,2 µH | TPS62840DLC (SON-8 1,5 × 2 mm) på 1,9 V, MAX38640 | VSET 909 Ω. Kan loddes for hånd |
-| MLCC-bank | 30 × Samsung CL32A476MOJNNNE (47 µF 16 V 1210) | Murata GRM32ER61A107ME20 (100 µF 10 V 1210) | Endelig valg etter lekkasjetest |
-| Superkondensator (valgfri) | Murata DMHA14R5V353M4ATA0 | | Footprint, prototype |
-| Ladediode | BAS116 | BAV199 | Ikke Schottky |
-| Lader | 1 kΩ 1 W (2512) + TPS7A1601 (6,59 V, 1,1 MΩ / 243 kΩ) | AL5809-klassen konstantstrøm (trenger VIN ≥ ≈9,5 V) | |
-| LDO for kommunikasjon | TPS7A1650 (5 V, 60 V, Iq ≈5 µA) | | |
-| RS-485 | ADI MAX3471 + 2 × PTC 0,1 A (MF-MSMF010-2) + SM712-klasse TVS + 10 kΩ over A–B | THVD2410V (kun avspørring), TBU i stedet for PTC | |
+| MLCC-bank | 30 × Murata GRM32ER61C476KE15L (47 µF 16 V 1210) | Samsung CL32A476KOJNNNE, Murata GRM32ER61A107ME20 (100 µF 10 V 1210) | Endelig valg etter lekkasjetest |
+| Superkondensator (valgfri) | Murata DMHA14R5V353M4ATA0 | | Ekstern på J102, prototype |
+| Ladediode | BAV199 (SOT-23, én diode brukt), samme del som spoleklemmen | BAS116 | Ikke Schottky |
+| Lader | NSI45020AT1G (CCR 20 mA, 45 V, SOD-123) + TPS7A1601ADGNR (6,62 V, 1 MΩ / 220 kΩ) | 1 kΩ 0805 (R103, DNP, bare VIN ≤ 12 V). NSIC2020JBT3G (120 V, SMB). TPS7A1601DGNR | Mest mulig kobber, se 13 |
+| LDO for kommunikasjon | ICW1261A50S3GQ1 (5 V, 65 V, Iq 2,3 µA, SOT-223) | MCP1792T-5002H/DB (samme footprint, Iq 25 µA) | C101 4,7 µF 50 V 1210 |
+| RS-485 | ADI MAX3471 + 2 × 10 Ω 0603 (pulsfast) + SM712-klasse TVS + 10 kΩ over A–B | THVD2410V (kun avspørring), TBU i stedet for 10 Ω | Tåler ikke VIN på A/B |
 | Nivåskiftere | TXU0304 (RS-485) + 2 × TXU0101 (SDI-12) | SN74LVC1T45 | Ioff og VCC-isolasjon |
-| SDI-12 vern | 510 Ω, 7,5 V zener (SOD-123), 1 kΩ 2512, 200 kΩ, 3,3–6,8 nF, TVS SMAJ30CA (bidireksjonal) | | |
-| VIN-vern | PTC 0,1–0,2 A / ≥ 60 V, SS16, SMBJ28A, ferritt | P-FET som ideell diode | |
-| ESD potmeter | TPD1E01B04 (× 3) | | |
-| VIN-deteksjon | PG på U101 + 680 kΩ / 430 kΩ fra V_COMM | | Ingen transistor mot feltet |
+| SDI-12 vern | 510 Ω, 7,5 V zener (SOD-123), 1 kΩ 1210 (0,5 W), 220 kΩ, 3,3–6,8 nF, TVS SMAJ28CA (toveis) | | ±24 V kortvarig |
+| VIN-vern | SMAJ28CA (toveis) foran SS16, ferritt BLM18PG221 | SS110 (100 V) i stedet for SS16, se 13 | Ingen PTC |
+| ESD potmeter | PESD5V0S2BT (SOT-23, to kanaler) | | |
+| VIN-deteksjon | TLV3691 (U104) på V_COMM: 2,2 MΩ / 470 kΩ fra VIN_P, referanse 2,2 MΩ / 680 kΩ, utgang 1 MΩ / 680 kΩ til PA0. Bare intern hysterese | VIN_SENSE: 10 MΩ / 680 kΩ til ADC (DNP). 22 MΩ hysterese (R114, DNP) | Ingen strøm fra +2V0 |
+| Jord | R115 0 Ω 0603 mellom GND og EARTH | Tas ut for test med flytende GND | Se 10.1 |
 | Rekkeklemme | 6-polet skrueklemme, 5,0 mm | Plugbar med skrueflens | Forsiden |
 | Programmering | Tag-Connect TC2030 | 1,27 mm header | Forsiden |
+| Ekstern kondensator | J102, to hull med 2,54 mm deling (ikke montert) | | For DMH eller annen test |
 
 ---
 
 ## 15. Neste steg
 
-1. **Mål mekanikken:** skruehodene (posisjon, diameter, høyde) og området rundt
-   ledningshullet.
+1. **Mål mekanikken:** skruehodene (posisjon, diameter, høyde).
 2. **Varmetest av MCU** på L073- og U083-Nucleo ved 25, 50 og 65 °C (1–2 dager), for å
    bekrefte L0-valget.
 3. **Testkupong** for MLCC-lekkasje ved 25 og 65 °C, og eventuelt DMH.
 4. **Mål spolesignalet** med anemometerdrift.
 5. **Avklar** drifttidskravet ved 65 °C og om kontinuerlig drift med RS-485 er et reelt
    krav. Avgjør MAX3471 eller THVD2410V.
-6. **Skjema i KiCad:** rev 0.3 finnes (fire ark under `pcb/`). Gå gjennom VERIFY-punktene
-   i symbolbeskrivelsene, særlig MAX3471-pinouten og viaet under den termiske puten på TPS62842DGR. Legg så inn kortomriss, hull og
-   keep-out før layout.
-7. **Prototype og verifisering:** µA-måling over temperatur, WMO-statistikk mot referanse,
+6. **Skjema i KiCad:** rev 0.4 finnes (fire ark under `pcb/`). Gå gjennom VERIFY-punktene
+   i symbolbeskrivelsene, særlig MAX3471-pinouten og viaet under den termiske puten på
+   TPS62842DGR.
+7. **Layout:** kortomriss, hull, keep-out og plassering er lagt inn. Alle SMD-er står på
+   baksiden, gruppert etter funksjon, se 12. Mål mekanikken bak kortet før ruting.
+8. **Bestill deler med lite lager nå**, særlig ICW1261 (bare LCSC) og MAX3471, se [`bom.md`](bom.md).
+9. **Prototype og verifisering:** µA-måling over temperatur, WMO-statistikk mot referanse,
    SDI-12/Modbus mot ekte logger og EMC-forhåndstest.
 
 ---
@@ -1305,7 +1698,7 @@ Med MCU-en på 16–56 MHz tar det noen få ms, så energi spiller ingen rolle h
 | `freq_resolution.py` | Kvantisering per midlingsintervall og signalamplitude mot vindhastighet |
 | `energy_model.py` | Strømbudsjett per post og temperatur. Intern eller ekstern komparator, sammenligning av MCU-moduser, og kontinuerlig VIN |
 | `mlcc_parts.py` | DC-bias-kurver (Murata/Samsung), indikative priser, areal og lekkasjemodell kalibrert mot KYOCERA AVX |
-| `capbank.py` | Dimensjonering av banken ved 6,2 V og 65 °C, lekkasjefølsomhet, MCU og komparator, motstand mot konstantstrøm ved lading, laderen med 1 kΩ foran LDO-en (rev 0.2) og superkondensator. Lager figurene i `docs/img/` |
+| `capbank.py` | Dimensjonering av banken ved 6,2 V og 65 °C, lekkasjefølsomhet, MCU og komparator, motstand mot konstantstrøm ved lading, laderen med 1 kΩ (rev 0.3) og med konstantstrømdiode (rev 0.4) foran LDO-en, og superkondensator. Lager figurene i `docs/img/` |
 | `block_diagram.py` | Blokkskjemaet |
 
 Kjøres med Python ≥ 3.10:
@@ -1335,6 +1728,8 @@ python calc/capbank.py
 - TI: SLVSEC6D (TPS62840), SBOS694A (TLV3691), SLLSFO2B (THVD24xxV), TXU0101–0304,
   TIDU628, TIDUAD2.
 - ADI: MAX3471 (analog.com/en/products/max3471).
+- LDO-er: Hefei Aichuang (ICW) ICW1261-Q1 rev. 1.0, Microchip DS20006229D (MCP1792), TI
+  TPS7A16 og TI E2E om TPS7A16A.
 - Murata, TDK og Samsung: produktsider med DC-bias-data. Murata GRM-referanseark for IR.
   Murata DMHA14R5V353M4ATA0 (datablad).
 - Seiko Instruments: CPH3225A (micro battery/EDLC-katalog 2023).

@@ -301,6 +301,48 @@ def table_charging_vin_r(part_name, n, r_lim=1000.0, v_top=V_TOP, vins=(9.0, 12.
 # ---------------------------------------------------------------------------
 # Plots
 # ---------------------------------------------------------------------------
+# Charger in schematic rev 0.4: onsemi NSIC2020JBT3G constant-current regulator (CCR) in front of
+# the LDO. Normalised I(Vak)/Ireg digitised from the NSIC2020JB/D Figure 2 curve (25 °C); Ireg is
+# 20 mA ±15 % (17–23 mA) and rises ~3 mA at −40 °C.
+CCR_VAK = np.array([0.0, 0.5, 1.0, 1.15, 1.45, 1.95, 3.2, 7.5, 120.0])
+CCR_FRAC = np.array([0.0, 0.495, 0.755, 0.80, 0.85, 0.90, 0.95, 1.0, 1.0])
+
+
+def ccr_current(v_ak, i_reg=20e-3):
+    return i_reg * np.interp(v_ak, CCR_VAK, CCR_FRAC)
+
+
+def charge_time_vin_ccr(part, n, v_from, v_to, v_in, i_reg=20e-3, i_load=0.5e-3, steps=400):
+    """Charge time [s] of the bank through the CCR placed in front of the charger LDO."""
+    v = np.linspace(v_from, v_to, steps)
+    c = n * c_of_v(part, v)
+    v_ldo_in = np.maximum(V_LDO_MIN, v + V_BAS116 + V_LDO_DO)
+    i = ccr_current(v_in - V_SS16 - v_ldo_in, i_reg) - i_load
+    if np.any(i <= 0):
+        return float("inf")
+    integrand = c / i
+    return float(np.sum(0.5 * (integrand[1:] + integrand[:-1]) * np.diff(v)))
+
+
+def table_charging_vin_ccr(part_name, n, v_top=V_TOP, vins=(9.0, 12.0, 24.0, 28.0)):
+    p = part_by_name(part_name)
+    print(f"\n=== Lading via CCR NSIC2020JB (20 mA ±15 %) foran lader-LDO-en, {n} × {part_name} til {v_top} V "
+          f"(0,5 mA last)")
+    for vin in vins:
+        v_ak0 = vin - V_SS16 - V_LDO_MIN
+        i_end = ccr_current(vin - V_SS16 - V_LDO_DO - V_BAS116 - (v_top - 0.1)) * 1e3
+        ts = [charge_time_vin_ccr(p, n, 0, v_top - 0.1, vin, ir) for ir in (23e-3, 20e-3, 17e-3)]
+        print(f"  VIN {vin:4.1f} V: maks {v_ak0 * 23e-3:.2f} W i CCR, ved {v_top-0.1:.1f} V {i_end:4.1f} mA, "
+              f"kaldstart 0→2 V {charge_time_vin_ccr(p, n, 0, 2.0, vin):.2f} s, "
+              f"0→{v_top-0.1:.1f} V {ts[1]:.2f} s ({ts[0]:.2f}–{ts[2]:.2f} s), påfyll "
+              f"{v_top-0.7:.1f}→{v_top-0.1:.1f} V {charge_time_vin_ccr(p, n, v_top - 0.7, v_top - 0.1, vin):.2f} s")
+    # lowest VIN that still feeds 0.5 mA (MCU stop + converters) at full bank, and 3 mA (MCU running)
+    for i_l in (0.5e-3, 3e-3):
+        v_ak = float(np.interp(i_l / 17e-3, CCR_FRAC[:8], CCR_VAK[:8]))
+        v_min = v_top - 0.1 + V_SS16 + V_LDO_DO + V_BAS116 + v_ak
+        print(f"  Laveste VIN som holder banken på {v_top-0.1:.1f} V med {i_l*1e3:.1f} mA last: {v_min:.1f} V")
+
+
 def _plt():
     import matplotlib
     matplotlib.use("Agg")
@@ -430,6 +472,7 @@ if __name__ == "__main__":
     for n in (20, 30):
         table_charging(rec, n)
     table_charging_vin_r(rec, 30)
+    table_charging_vin_ccr(rec, 30)
     supercap_table()
     p = part_by_name(rec)
     conv = CONVERTERS["TPS62840 buck"]

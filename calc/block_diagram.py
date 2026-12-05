@@ -47,9 +47,9 @@ def main(path):
     ax.text(0.85, 6.75, "Rekkeklemme\n(ekstern kabel)", ha="center", fontsize=8.5, fontweight="bold")
 
     # input protection and supplies (VIN domain)
-    box(ax, 2.1, 5.6, 1.9, 0.95, "Inngangsvern\npolaritet + TVS\n(standoff ≥28 V)", C_VIN)
-    box(ax, 4.5, 6.15, 2.1, 0.7, "LDO 5,0 V, Iq ≈5 µA\n(V_COMM, kommunikasjon)", C_VIN)
-    box(ax, 4.5, 5.0, 2.1, 0.85, "Lader: 1 kΩ (2512)\n+ LDO 6,59 V\n+ lavlekkasjediode", C_VIN)
+    box(ax, 2.1, 5.6, 1.9, 0.95, "Inngangsvern\npolaritet + toveis TVS\n(standoff 28 V)", C_VIN)
+    box(ax, 4.5, 6.15, 2.1, 0.7, "LDO 5,0 V, Iq ≈2,3 µA\n(V_COMM, kommunikasjon)", C_VIN)
+    box(ax, 4.5, 5.0, 2.1, 0.85, "Lader: CCR 20 mA\n+ LDO 6,62 V\n+ lavlekkasjediode", C_VIN)
     arrow(ax, (1.6, 6.15), (2.1, 6.1))
     arrow(ax, (4.0, 6.2), (4.5, 6.45))
     arrow(ax, (4.0, 5.9), (4.5, 5.45))
@@ -61,8 +61,8 @@ def main(path):
     arrow(ax, (9.0, 5.42), (9.5, 5.42))
 
     # comm domain
-    box(ax, 2.1, 3.7, 1.9, 0.95, "RS-485 MAX3471\n(1,6 µA mottak)\n+ PTC + TVS", C_VIN)
-    box(ax, 2.1, 2.7, 1.9, 0.85, "SDI-12 (v1.4 vedl. A)\n510 Ω + zener + 1 kΩ\n+ TVS ≥30 V", C_VIN)
+    box(ax, 2.1, 3.7, 1.9, 0.95, "RS-485 MAX3471\n(1,6 µA mottak)\n+ 10 Ω + TVS", C_VIN)
+    box(ax, 2.1, 2.7, 1.9, 0.85, "SDI-12 (v1.4 vedl. A)\n510 Ω + zener + 1 kΩ\n+ TVS ±28 V", C_VIN)
     box(ax, 4.5, 2.9, 2.1, 1.6, "Nivåskift 2,0 ↔ 5 V\nTXU0304 + 2 × TXU0101\n(Ioff, GPIO-styrt\nVIO_COMM)", C_VIN)
     arrow(ax, (1.6, 4.17), (2.1, 4.17), both=True)
     arrow(ax, (1.6, 3.17), (2.1, 3.12), both=True)
@@ -83,7 +83,7 @@ def main(path):
     ax.text(6.85, 3.45, "UART ×2", ha="center", fontsize=7)
     arrow(ax, (10.4, 4.95), (9.6, 4.55), text="2,0 V", off=(0.35, -0.05))
     arrow(ax, (6.85, 4.75), (7.3, 4.55), ls="--")
-    ax.text(7.0, 4.25, "VIN-deteksjon\n(PG + deler, EXTI)", fontsize=6.5, ha="left")
+    ax.text(7.0, 4.25, "VIN-deteksjon\n(komparator, EXTI)", fontsize=6.5, ha="left")
 
     # sensor front-ends (always-on)
     box(ax, 11.0, 2.75, 1.45, 1.6, "Hastighet:\nbias + diff.-\nklemming + RC\n→ TLV3691\n(75 nA, 17 mV\nhysterese)",
@@ -102,7 +102,7 @@ def main(path):
     ax.text(13.37, 4.6, "05103\n(interne\nledninger)", ha="center", fontsize=8.5, fontweight="bold")
 
     # earth
-    box(ax, 2.1, 1.5, 1.9, 0.85, "Jord-/surge-sti\nGDT / RC / 0 Ω\n(velges ved EMC-test)", C_EXT, fs=7.5)
+    box(ax, 2.1, 1.5, 1.9, 0.85, "GND–EARTH\n0 Ω ved klemmen\n(kan tas ut for test)", C_EXT, fs=7.5)
     arrow(ax, (1.6, 2.02), (2.1, 1.92))
 
     # legend

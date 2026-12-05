@@ -111,6 +111,21 @@ def tps7a16():
                   ref_at=(-4, -3.3), val_at=(-4, -2.5), ref_just="left", val_just="left")
 
 
+def ldo_sot223():
+    """3-pin high-voltage LDO in SOT-223 with the pinout 1 VIN, 2 GND (= tab), 3 VOUT. Fits the
+    ICW1261A50S3GQ1 (Hefei Aichuang, 65 V abs max, 2.3 uA Iq, 150 mA, AEC-Q100 grade 1; datasheet
+    ICW1261-Q1 Rev 1.0, pin configuration page 4) and the Microchip MCP1792T-5002H/DB (70 V abs max,
+    25 uA Iq, 100 mA; DS20006229D, Package Types). KiCad footprint SOT-223-3_TabPin2 numbers the tab 2."""
+    gr = [g_rect(-4, -2, 4, 3, fill="background"), g_text("LDO", 0, 0.5, size=1.27, bold=True)]
+    pins = [g_pin("1", "IN", "power_in", -5, -1, "right", 1), g_pin("3", "OUT", "power_out", 5, -1, "left", 1),
+            g_pin("2", "GND", "power_in", 0, 4, "up", 1)]
+    return symdef("LDO_SOT223", "U", "LDO_SOT223", "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+                  "https://www.lcsc.com/product-detail/C19271479.html",
+                  "High-voltage 3-pin LDO, SOT-223, 1 VIN / 2 GND (tab) / 3 VOUT: ICW1261A50S3GQ1 "
+                  "(65 V, 2.3 uA Iq, 150 mA) or Microchip MCP1792T-5002H/DB (70 V, 25 uA Iq, 100 mA)", gr, pins,
+                  ref_at=(-4, -3.3), val_at=(-4, -2.5), ref_just="left", val_just="left")
+
+
 def tps62842():
     """60 nA-Iq buck, HVSSOP-8 (DGR, leaded, hand-solderable): 1 VOS, 2 SW, 3 MODE, 4 VSET, 5 EN, 6 VIN,
     7 NC, 8 GND, 9 thermal pad (stacked on GND). The TPS62840 (1.9 V possible) only comes in SON-8 1.5 x 2 mm
@@ -133,8 +148,8 @@ def wire_pad():
     """Solder hole for one sensor wire."""
     gr = [g_circle(0, -0.85, 0.35), g_circle(0, -0.85, 0.12, fill="outline")]
     pins = [g_pin("1", "1", "passive", 0, 0, "up", 0.5)]
-    return symdef("WirePad", "J", "WirePad", "Connector_Wire:SolderWire-0.25sqmm_1x01_D0.65mm_OD1.7mm", "",
-                  "Solder hole for one sensor wire", gr, pins, ref_at=(0.6, -1.6), val_at=(0.6, -0.8),
+    return symdef("WirePad", "J", "WirePad", "Connector_Wire:SolderWire-0.5sqmm_1x01_D0.9mm_OD2.1mm", "",
+                  "Solder hole for one sensor wire (0.9 mm, fits 22 AWG coil and 28 AWG pot wires)", gr, pins, ref_at=(0.6, -1.6), val_at=(0.6, -0.8),
                   ref_just="left", val_just="left", hide_pin_names=True, hide_pin_numbers=True)
 
 
@@ -201,7 +216,7 @@ def sensor_05103():
 
 def build(libs):
     syms = {"TLV3691": tlv3691(), "MAX3471": max3471(libs), "TXU0101": txu0101(),
-            "TPS7A16_DGN": tps7a16(), "TPS62842_DGR": tps62842(), "WirePad": wire_pad(),
+            "TPS7A16_DGN": tps7a16(), "LDO_SOT223": ldo_sot223(), "TPS62842_DGR": tps62842(), "WirePad": wire_pad(),
             "Sensor_05103": sensor_05103()}
     for pn in ("+2V0", "VBANK", "VCOMM", "VIO_COMM"):
         syms[pn] = power_symbol(libs, pn)

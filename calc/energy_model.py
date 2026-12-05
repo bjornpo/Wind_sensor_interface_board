@@ -131,7 +131,7 @@ class Params:
     i_buck_q: float = 60e-9
     i_buck_q_typ80: float = 200e-9
     i_buck_q_max: float = 450e-9
-    i_diode_25: float = 0.05e-9       # BAS116-class reverse current at ~5 V
+    i_diode_25: float = 0.05e-9       # BAV199/BAS116-class reverse current at ~5 V
 
 
 def budget(stat="typ", temp=25.0, p: Params = Params(), mcu="STM32U073",
@@ -241,13 +241,20 @@ def print_continuous_vin(vin=(12.0, 24.0, 28.0), temp=25.0, mcu="STM32U073",
     v_bank = 6.2
     i_mcu_bank = VDD * i1 * 1.14 / v_bank + ib          # what the bank needs, via charger
     rows = [
-        ("Lader-LDO Iq (TPS7A16-klasse)", 5e-6),
+        ("Lader-LDO Iq (TPS7A1601A)", 5e-6),
         ("Vedlikeholdsstrøm til bank (MCU, buck, lekkasje)", i_mcu_bank + 20e-9),
-        ("LDO 5 V Iq (TPS7A16-klasse)", 5e-6),
+        ("LDO 5 V Iq (ICW1261, 2,3 µA typ / 3 µA maks)", 2.3e-6),
     ]
-    # VIN detect (rev 0.3): 680k + 430k divider on VCOMM (5 V LDO output, U101 PG pulls the
-    # midpoint low). Linear LDO => same current from VIN at any VIN.
-    vin_det = {v: 5.0 / 1.11e6 for v in vin}
+    # VIN detect (rev 0.4): TLV3691 (U104) on VCOMM. VIN_P (= VIN - 0.3 V) via 2.2M into the + input
+    # (470k to GND, no external hysteresis), reference VCOMM x 680k / 2.88M, output high
+    # (VIN present) into 1M + 680k to PA0. Everything comes from VIN; nothing from the bank.
+    def _vin_det(v):
+        # input divider 2.2M / 470k from VIN_P, reference 2.2M / 680k and output 1M / 680k from VCOMM,
+        # TLV3691 75 nA. R114 (hysteresis) is DNP.
+        ra, rb, vc = 2.2e6, 470e3, 5.0
+        vp = v - 0.3
+        return vp / (ra + rb) + vc / 2.88e6 + vc / 1.68e6 + 0.075e-6
+    vin_det = {v: _vin_det(v) for v in vin}
     if rs485 == "MAX3471":
         rows.append(("RS-485 MAX3471, mottaker på (1,6 µA @3,6 V; ~3 µA @5 V)", 3e-6))
         rows.append(("Nivåskift TXU0304 (RS-485)", 1e-6))
@@ -260,7 +267,7 @@ def print_continuous_vin(vin=(12.0, 24.0, 28.0), temp=25.0, mcu="STM32U073",
     for name, i in rows:
         tot += i
         print(f"  {name:58s} {i*1e6:8.2f} µA")
-    name = "VIN-deteksjon 680k + 430k på VCOMM (5 V)"
+    name = "VIN-deteksjon: TLV3691 på VCOMM med delere"
     print(f"  {name:58s} " + " / ".join(f"{vin_det[v]*1e6:.1f}" for v in vin)
           + " µA ved " + "/".join(f"{v:.0f}" for v in vin) + " V")
     print(f"  {'SUM':58s} " + ", ".join(f"{v:.0f} V: {(tot + vin_det[v])*1e6:.1f} µA = "

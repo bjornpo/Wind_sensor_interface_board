@@ -6,8 +6,8 @@
 	(paper "A3")
 	(title_block
 		(title "Communication: RS-485 / Modbus (MAX3471) and SDI-12")
-		(date "2026-12-03")
-		(rev "0.3")
+		(date "2026-12-05")
+		(rev "0.4")
 		(company "05103 interface board")
 	)
 	(lib_symbols
@@ -497,175 +497,6 @@
 					(at 3.81 0 180)
 					(length 2.54)
 					(name "A"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "Device:Polyfuse"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 0)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "F"
-				(at -2.54 0 90)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "Polyfuse"
-				(at 2.54 0 90)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 1.27 -5.08 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Resettable fuse, polymeric positive temperature coefficient"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "resettable fuse PTC PPTC polyfuse polyswitch"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "*polyfuse* *PTC*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "Polyfuse_0_1"
-				(polyline
-					(pts
-						(xy -1.524 2.54)
-						(xy -1.524 1.524)
-						(xy 1.524 -1.524)
-						(xy 1.524 -2.54)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(rectangle
-					(start -0.762 2.54)
-					(end 0.762 -2.54)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 2.54)
-						(xy 0 -2.54)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "Polyfuse_1_1"
-				(pin passive line
-					(at 0 3.81 270)
-					(length 1.27)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -3.81 90)
-					(length 1.27)
-					(name ""
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -2815,7 +2646,7 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "COMMUNICATION    VIO_COMM = 2.0 V from MCU pin PB2, only on while VCOMM (5 V) is present: no leakage from the 2.0 V rail into an unpowered 5 V side.\nRS-485: MAX3471 (1.6 uA with the receiver on, true fail-safe receiver) for continuous-VIN operation. No bias or termination on the board;\nR401 only defines the idle state when the bus is not connected. D401 SM712 (-7 / +12 V) clamps A/B; F401/F402 trip on a 24-28 V miswire (the MAX3471 itself is not fault protected).\nSDI-12 v1.4 (appendix A): U403 3-state driver, 510R + 7.5 V zener + 1k (+/-28 V miswire OK), U404 receiver; data line is idle low. D403 is bidirectional, so a reversed miswire is not shorted."
+	(text "COMMUNICATION    VIO_COMM = 2.0 V from MCU pin PB2, only on while VCOMM (5 V) is present: no leakage from the 2.0 V rail into an unpowered 5 V side.\nRS-485: MAX3471 (1.6 uA with the receiver on, true fail-safe receiver) for continuous-VIN operation. No bias or termination on the board;\nR401 only defines the idle state when the bus is not connected. D401 SM712 (-7 / +12 V) clamps A/B; R408/R409 (10R) keep the surge current in D401. A/B do not survive a miswire to VIN.\nSDI-12 v1.4 (appendix A): U403 3-state driver, 510R + 7.5 V zener + 1k (short +/-24 V miswire OK), U404 receiver; data line is idle low. D403 is bidirectional, so a reversed miswire is not shorted."
 		(exclude_from_sim no)
 		(at 15.24 15.24 0)
 		(effects
@@ -3757,15 +3588,15 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:Polyfuse")
+		(lib_id "Device:R")
 		(at 238.76 68.58 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "17449a23-3e30-506b-ad6f-76b8971aad46")
-		(property "Reference" "F401"
+		(uuid "aa7525ce-db73-5877-aa9c-b5bf8d17bb84")
+		(property "Reference" "R408"
 			(at 238.76 62.992 90)
 			(effects
 				(font
@@ -3773,7 +3604,7 @@
 				)
 			)
 		)
-		(property "Value" "PTC 100mA 60V"
+		(property "Value" "10R"
 			(at 238.76 65.532 90)
 			(effects
 				(font
@@ -3781,7 +3612,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Fuse:Fuse_1812_4532Metric"
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 238.76 68.58 0)
 			(effects
 				(font
@@ -3799,7 +3630,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resettable fuse, polymeric positive temperature coefficient"
+		(property "Description" "Resistor"
 			(at 238.76 68.58 0)
 			(effects
 				(font
@@ -3808,7 +3639,7 @@
 				(hide yes)
 			)
 		)
-		(property "Notes" "Bourns MF-MSMF010-2 (as F101): 0.1 A hold, 60 V; trips on a 24-28 V miswire while D401 clamps"
+		(property "Notes" "series resistor between D401 and U401"
 			(at 238.76 68.58 0)
 			(effects
 				(font
@@ -3818,30 +3649,30 @@
 			)
 		)
 		(pin "1"
-			(uuid "2558a80a-4741-5b4f-b315-72328a773176")
+			(uuid "104a877e-aa0b-5d05-ae00-c8c5ea746c3e")
 		)
 		(pin "2"
-			(uuid "6feaa6f0-4e73-5cd9-93c2-c39409756c2e")
+			(uuid "eac01799-6fbe-5fd2-83ed-0368f68b0e93")
 		)
 		(instances
 			(project "pcb"
 				(path "/8755d74b-29c3-5630-b362-fd719bed6c4c/7b4b60d0-583a-5a3d-a1bc-1a24bb8e4b34"
-					(reference "F401")
+					(reference "R408")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(symbol
-		(lib_id "Device:Polyfuse")
+		(lib_id "Device:R")
 		(at 238.76 76.2 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "35f57482-9a0d-50ae-8011-2eea3c2c73cb")
-		(property "Reference" "F402"
+		(uuid "95aa9298-3393-5c4c-9d4d-3b9c645dcfea")
+		(property "Reference" "R409"
 			(at 238.76 79.248 90)
 			(effects
 				(font
@@ -3849,7 +3680,7 @@
 				)
 			)
 		)
-		(property "Value" "PTC 100mA 60V"
+		(property "Value" "10R"
 			(at 238.76 81.788 90)
 			(effects
 				(font
@@ -3857,7 +3688,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Fuse:Fuse_1812_4532Metric"
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 238.76 76.2 0)
 			(effects
 				(font
@@ -3875,7 +3706,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resettable fuse, polymeric positive temperature coefficient"
+		(property "Description" "Resistor"
 			(at 238.76 76.2 0)
 			(effects
 				(font
@@ -3884,7 +3715,7 @@
 				(hide yes)
 			)
 		)
-		(property "Notes" "Bourns MF-MSMF010-2 (as F101): 0.1 A hold, 60 V; trips on a 24-28 V miswire while D401 clamps"
+		(property "Notes" "series resistor between D401 and U401"
 			(at 238.76 76.2 0)
 			(effects
 				(font
@@ -3894,15 +3725,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "31664e44-157e-5332-9edf-8bdac42a40f1")
+			(uuid "4964ac4f-2964-52a3-bc67-618787d27ec4")
 		)
 		(pin "2"
-			(uuid "8831cc26-de18-54be-8c98-80b9b8637195")
+			(uuid "7e0965b5-92fd-5acf-8090-d60bb521d2b7")
 		)
 		(instances
 			(project "pcb"
 				(path "/8755d74b-29c3-5630-b362-fd719bed6c4c/7b4b60d0-583a-5a3d-a1bc-1a24bb8e4b34"
-					(reference "F402")
+					(reference "R409")
 					(unit 1)
 				)
 			)
@@ -4706,7 +4537,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "200k"
+		(property "Value" "220k"
 			(at 142.24 175.26 0)
 			(effects
 				(font
@@ -4734,6 +4565,15 @@
 			)
 		)
 		(property "Description" "Resistor"
+			(at 139.7 173.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Notes" "SDI-12: 160-360k to GND (same part as R106)"
 			(at 139.7 173.99 0)
 			(effects
 				(font
@@ -4852,7 +4692,7 @@
 				)
 			)
 		)
-		(property "Value" "1k 1W"
+		(property "Value" "1k 0.5W"
 			(at 175.26 173.482 90)
 			(effects
 				(font
@@ -4860,7 +4700,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_2512_6332Metric"
+		(property "Footprint" "Resistor_SMD:R_1210_3225Metric"
 			(at 175.26 170.18 0)
 			(effects
 				(font
@@ -4887,7 +4727,7 @@
 				(hide yes)
 			)
 		)
-		(property "Notes" "survives 28 V on the data line"
+		(property "Notes" "1210 thick film 0.5 W: a short 24 V miswire gives 0.27 W (+24 V) or 0.54 W (-24 V)"
 			(at 175.26 170.18 0)
 			(effects
 				(font
@@ -5127,7 +4967,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "SMAJ30CA"
+		(property "Value" "SMAJ28CA"
 			(at 193.04 175.26 90)
 			(effects
 				(font
@@ -5163,7 +5003,7 @@
 				(hide yes)
 			)
 		)
-		(property "Notes" "TVS 30 V standoff, bidirectional: -28 V is blocked, R406 + D402 take 27 mA"
+		(property "Notes" "TVS 28 V standoff, bidirectional (same part as D102): a +/-24 V miswire is not clamped, R406 + D402 take <= 23 mA"
 			(at 190.5 173.99 0)
 			(effects
 				(font

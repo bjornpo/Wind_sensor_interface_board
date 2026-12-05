@@ -6,8 +6,8 @@
 	(paper "A3")
 	(title_block
 		(title "Sensor front-end: wind speed coil, wind direction pot")
-		(date "2026-12-03")
-		(rev "0.3")
+		(date "2026-12-05")
+		(rev "0.4")
 		(company "05103 interface board")
 	)
 	(lib_symbols
@@ -291,10 +291,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Device:D"
-			(pin_numbers
-				(hide yes)
-			)
+		(symbol "Device:D_TVS_Dual_AAC"
 			(pin_names
 				(offset 1.016)
 				(hide yes)
@@ -305,6 +302,16 @@
 			(in_pos_files yes)
 			(duplicate_pin_numbers_are_jumpers no)
 			(property "Reference" "D"
+				(at 0 4.445 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "D_TVS_Dual_AAC"
 				(at 0 2.54 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -314,18 +321,8 @@
 					)
 				)
 			)
-			(property "Value" "D"
-				(at 0 -2.54 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
 			(property "Footprint" ""
-				(at 0 0 0)
+				(at -3.81 0 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(hide yes)
@@ -336,7 +333,7 @@
 				)
 			)
 			(property "Datasheet" ""
-				(at 0 0 0)
+				(at -3.81 0 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(hide yes)
@@ -346,200 +343,7 @@
 					)
 				)
 			)
-			(property "Description" "Diode"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Sim.Device" "D"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Sim.Pins" "1=K 2=A"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "diode"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "TO-???* *_Diode_* *SingleDiode* D_*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "D_0_1"
-				(polyline
-					(pts
-						(xy -1.27 1.27)
-						(xy -1.27 -1.27)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.27 1.27)
-						(xy 1.27 -1.27)
-						(xy -1.27 0)
-						(xy 1.27 1.27)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.27 0)
-						(xy -1.27 0)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "D_1_1"
-				(pin passive line
-					(at -3.81 0 0)
-					(length 2.54)
-					(name "K"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 3.81 0 180)
-					(length 2.54)
-					(name "A"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "Device:D_TVS"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 1.016)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "D"
-				(at 0 2.54 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "D_TVS"
-				(at 0 -2.54 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Bidirectional transient-voltage-suppression diode"
+			(property "Description" "Bidirectional dual transient-voltage-suppression diode, center on pin 3"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -561,53 +365,11 @@
 					)
 				)
 			)
-			(property "ki_fp_filters" "TO-???* *_Diode_* *SingleDiode* D_*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "D_TVS_0_1"
+			(symbol "D_TVS_Dual_AAC_0_0"
 				(polyline
 					(pts
-						(xy -2.54 1.27)
-						(xy -2.54 -1.27)
-						(xy 2.54 1.27)
-						(xy 2.54 -1.27)
-						(xy -2.54 1.27)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.508 1.27)
-						(xy 0 1.27)
 						(xy 0 -1.27)
-						(xy -0.508 -1.27)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.27 0)
-						(xy -1.27 0)
+						(xy 0 0)
 					)
 					(stroke
 						(width 0)
@@ -618,9 +380,97 @@
 					)
 				)
 			)
-			(symbol "D_TVS_1_1"
+			(symbol "D_TVS_Dual_AAC_0_1"
+				(polyline
+					(pts
+						(xy -6.35 1.27)
+						(xy -1.27 -1.27)
+						(xy -1.27 1.27)
+						(xy -6.35 -1.27)
+						(xy -6.35 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -6.35 0)
+						(xy 6.35 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -3.302 1.27)
+						(xy -3.81 1.27)
+						(xy -3.81 -1.27)
+						(xy -4.318 -1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 0 0)
+					(radius 0.254)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 4.318 1.27)
+						(xy 3.81 1.27)
+						(xy 3.81 -1.27)
+						(xy 3.302 -1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 6.35 1.27)
+						(xy 1.27 -1.27)
+						(xy 1.27 1.27)
+						(xy 6.35 -1.27)
+						(xy 6.35 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "D_TVS_Dual_AAC_1_1"
 				(pin passive line
-					(at -3.81 0 0)
+					(at -8.89 0 0)
 					(length 2.54)
 					(name "A1"
 						(effects
@@ -638,7 +488,7 @@
 					)
 				)
 				(pin passive line
-					(at 3.81 0 180)
+					(at 8.89 0 180)
 					(length 2.54)
 					(name "A2"
 						(effects
@@ -648,6 +498,24 @@
 						)
 					)
 					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 2.54)
+					(name "common"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -788,6 +656,249 @@
 						)
 					)
 					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Diode:BAV99"
+			(pin_names
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "D"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "BAV99"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+				(at 0 -12.7 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BAV99_SER.pdf"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "BAV99 High-speed switching diodes, SOT-23"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "SOT?23*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "BAV99_0_1"
+				(polyline
+					(pts
+						(xy -5.08 0)
+						(xy 5.08 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "BAV99_1_1"
+				(polyline
+					(pts
+						(xy -3.81 1.27)
+						(xy -1.27 0)
+						(xy -3.81 -1.27)
+						(xy -3.81 1.27)
+						(xy -3.81 1.27)
+						(xy -3.81 1.27)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 -1.27)
+						(xy -1.27 1.27)
+						(xy -1.27 1.27)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 0)
+						(xy 0 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 0 0)
+					(radius 0.254)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 1.27)
+						(xy 3.81 0)
+						(xy 1.27 -1.27)
+						(xy 1.27 1.27)
+						(xy 1.27 1.27)
+						(xy 1.27 1.27)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 3.81 1.27)
+						(xy 3.81 -1.27)
+						(xy 3.81 -1.27)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -7.62 0 0)
+					(length 2.54)
+					(name "K"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 0 180)
+					(length 2.54)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -5.08 90)
+					(length 2.54)
+					(name "K"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1924,7 +2035,7 @@
 					(justify left)
 				)
 			)
-			(property "Footprint" "Connector_Wire:SolderWire-0.25sqmm_1x01_D0.65mm_OD1.7mm"
+			(property "Footprint" "Connector_Wire:SolderWire-0.5sqmm_1x01_D0.9mm_OD2.1mm"
 				(at 0 0 0)
 				(effects
 					(font
@@ -1942,7 +2053,7 @@
 					(hide yes)
 				)
 			)
-			(property "Description" "Solder hole for one sensor wire"
+			(property "Description" "Solder hole for one sensor wire (0.9 mm, fits 22 AWG coil and 28 AWG pot wires)"
 				(at 0 0 0)
 				(effects
 					(font
@@ -2273,7 +2384,7 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "SENSOR FRONT-END    J301-J306 = solder holes for the six internal 05103 wires (X301 is a drawing of the sensor, not a PCB part).\nCoil: R301/R302 + D303/D304 limit the current at high speed (up to ~16 V p-p), C301 + R301/R302 = RC low-pass ~170 Hz; CMP_N biased at VDD/2 (R303/R304);\nTLV3691 (17 mV hysteresis) gives COMP_OUT, counted by LPTIM1 in Stop mode. ESD on the coil wires: R301/R302 (1206, no flash-over) limit 8 kV to 17 mA into D303/D304, C302 and the TLV3691 input clamps.\nPot: WD_EXC_DRV pulses the excitation only during a measurement (settles in ~30 us); ADC reads WD_SIG and WD_EXC_SENSE, angle = ratio. R309 pulls the open wiper (5 deg gap) to the excitation."
+	(text "SENSOR FRONT-END    J301-J306 = solder holes for the six internal 05103 wires (X301 is a drawing of the sensor, not a PCB part).\nCoil: R301/R302 + D303 (BAV199, antiparallel) limit the current at high speed (up to ~16 V p-p), C301 + R301/R302 = RC low-pass ~170 Hz; CMP_N biased at VDD/2 (R303/R304);\nTLV3691 (17 mV hysteresis) gives COMP_OUT, counted by LPTIM1 in Stop mode. ESD on the coil wires: R301/R302 (0805, pulse rated) limit 8 kV to 17 mA into D303, C302 and the TLV3691 input clamps.\nPot: WD_EXC_DRV pulses the excitation only during a measurement (settles in ~30 us); ADC reads WD_SIG and WD_EXC_SENSE, angle = ratio. R309 pulls the open wiper (5 deg gap) to the excitation."
 		(exclude_from_sim no)
 		(at 15.24 15.24 0)
 		(effects
@@ -2460,7 +2571,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_Wire:SolderWire-0.25sqmm_1x01_D0.65mm_OD1.7mm"
+		(property "Footprint" "Connector_Wire:SolderWire-0.5sqmm_1x01_D0.9mm_OD2.1mm"
 			(at 116.84 66.04 0)
 			(effects
 				(font
@@ -2478,7 +2589,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Solder hole for one sensor wire"
+		(property "Description" "Solder hole for one sensor wire (0.9 mm, fits 22 AWG coil and 28 AWG pot wires)"
 			(at 116.84 66.04 0)
 			(effects
 				(font
@@ -2526,7 +2637,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_Wire:SolderWire-0.25sqmm_1x01_D0.65mm_OD1.7mm"
+		(property "Footprint" "Connector_Wire:SolderWire-0.5sqmm_1x01_D0.9mm_OD2.1mm"
 			(at 116.84 83.82 0)
 			(effects
 				(font
@@ -2544,7 +2655,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Solder hole for one sensor wire"
+		(property "Description" "Solder hole for one sensor wire (0.9 mm, fits 22 AWG coil and 28 AWG pot wires)"
 			(at 116.84 83.82 0)
 			(effects
 				(font
@@ -2592,7 +2703,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_Wire:SolderWire-0.25sqmm_1x01_D0.65mm_OD1.7mm"
+		(property "Footprint" "Connector_Wire:SolderWire-0.5sqmm_1x01_D0.9mm_OD2.1mm"
 			(at 116.84 127 0)
 			(effects
 				(font
@@ -2610,7 +2721,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Solder hole for one sensor wire"
+		(property "Description" "Solder hole for one sensor wire (0.9 mm, fits 22 AWG coil and 28 AWG pot wires)"
 			(at 116.84 127 0)
 			(effects
 				(font
@@ -2658,7 +2769,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_Wire:SolderWire-0.25sqmm_1x01_D0.65mm_OD1.7mm"
+		(property "Footprint" "Connector_Wire:SolderWire-0.5sqmm_1x01_D0.9mm_OD2.1mm"
 			(at 116.84 142.24 0)
 			(effects
 				(font
@@ -2676,7 +2787,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Solder hole for one sensor wire"
+		(property "Description" "Solder hole for one sensor wire (0.9 mm, fits 22 AWG coil and 28 AWG pot wires)"
 			(at 116.84 142.24 0)
 			(effects
 				(font
@@ -2724,7 +2835,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_Wire:SolderWire-0.25sqmm_1x01_D0.65mm_OD1.7mm"
+		(property "Footprint" "Connector_Wire:SolderWire-0.5sqmm_1x01_D0.9mm_OD2.1mm"
 			(at 116.84 167.64 0)
 			(effects
 				(font
@@ -2742,7 +2853,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Solder hole for one sensor wire"
+		(property "Description" "Solder hole for one sensor wire (0.9 mm, fits 22 AWG coil and 28 AWG pot wires)"
 			(at 116.84 167.64 0)
 			(effects
 				(font
@@ -2790,7 +2901,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_Wire:SolderWire-0.25sqmm_1x01_D0.65mm_OD1.7mm"
+		(property "Footprint" "Connector_Wire:SolderWire-0.5sqmm_1x01_D0.9mm_OD2.1mm"
 			(at 116.84 182.88 0)
 			(effects
 				(font
@@ -2808,7 +2919,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Solder hole for one sensor wire"
+		(property "Description" "Solder hole for one sensor wire (0.9 mm, fits 22 AWG coil and 28 AWG pot wires)"
 			(at 116.84 182.88 0)
 			(effects
 				(font
@@ -2854,7 +2965,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 152.4 66.04 0)
 			(effects
 				(font
@@ -2881,7 +2992,7 @@
 				(hide yes)
 			)
 		)
-		(property "Notes" "1206 so an 8 kV hand-ESD does not flash over the resistor; it limits the ESD current to <= 17 mA into D303/D304, C302 and the TLV3691 input clamps (no separate ESD part)"
+		(property "Notes" "0805, pulse rated (e.g. Panasonic ERJ-P06F4703V); limits a hand ESD to <= 17 mA into D303, C302 and the TLV3691 input clamps (no separate ESD part)"
 			(at 152.4 66.04 0)
 			(effects
 				(font
@@ -2930,7 +3041,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 152.4 83.82 0)
 			(effects
 				(font
@@ -2957,7 +3068,7 @@
 				(hide yes)
 			)
 		)
-		(property "Notes" "1206 so an 8 kV hand-ESD does not flash over the resistor; it limits the ESD current to <= 17 mA into D303/D304, C302 and the TLV3691 input clamps (no separate ESD part)"
+		(property "Notes" "0805, pulse rated (e.g. Panasonic ERJ-P06F4703V); limits a hand ESD to <= 17 mA into D303, C302 and the TLV3691 input clamps (no separate ESD part)"
 			(at 152.4 83.82 0)
 			(effects
 				(font
@@ -3051,8 +3162,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:D")
-		(at 180.34 74.93 270)
+		(lib_id "Diode:BAV99")
+		(at 187.96 76.2 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3060,34 +3171,23 @@
 		(dnp no)
 		(uuid "faa25a49-e394-508a-b24a-8d5e3271246d")
 		(property "Reference" "D303"
-			(at 182.88 73.66 90)
+			(at 187.96 70.612 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
-		(property "Value" "BAS116"
-			(at 182.88 76.2 90)
+		(property "Value" "BAV199"
+			(at 187.96 73.152 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-323"
-			(at 180.34 74.93 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 180.34 74.93 0)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+			(at 187.96 76.2 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3095,8 +3195,26 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Diode"
-			(at 180.34 74.93 0)
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BAV99_SER.pdf"
+			(at 187.96 76.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "BAV99 High-speed switching diodes, SOT-23"
+			(at 187.96 76.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Notes" "antiparallel pair: pins 1 and 2 to CMP_P, pin 3 to CMP_N. Nexperia BAV199 (SOT-23, 85 V, low leakage), two diodes in series: pin 1 = A1, pin 3 = K1/A2, pin 2 = K2 (BAV99 symbol, same pinout)"
+			(at 187.96 76.2 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3110,79 +3228,13 @@
 		(pin "2"
 			(uuid "9420e945-8657-54f8-ac81-7dff2bebd005")
 		)
+		(pin "3"
+			(uuid "d85e2e67-a6e8-5a1f-82de-f16e86c49c6d")
+		)
 		(instances
 			(project "pcb"
 				(path "/8755d74b-29c3-5630-b362-fd719bed6c4c/0b40470e-1fd1-58f5-bd96-b1e4325c5310"
 					(reference "D303")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:D")
-		(at 195.58 74.93 90)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "83f87b50-5add-572e-8248-eed853f4d84d")
-		(property "Reference" "D304"
-			(at 198.12 73.66 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "BAS116"
-			(at 198.12 76.2 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "Diode_SMD:D_SOD-323"
-			(at 195.58 74.93 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 195.58 74.93 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Diode"
-			(at 195.58 74.93 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "01240df0-df8b-586c-bff0-56d2883971b4")
-		)
-		(pin "2"
-			(uuid "8d95b419-664b-53ef-aa14-5de4e48e990e")
-		)
-		(instances
-			(project "pcb"
-				(path "/8755d74b-29c3-5630-b362-fd719bed6c4c/0b40470e-1fd1-58f5-bd96-b1e4325c5310"
-					(reference "D304")
 					(unit 1)
 				)
 			)
@@ -4140,8 +4192,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:D_TVS")
-		(at 129.54 130.81 270)
+		(lib_id "Device:D_TVS_Dual_AAC")
+		(at 132.08 134.62 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -4149,7 +4201,7 @@
 		(dnp no)
 		(uuid "9fb52afc-e2c2-5611-b3f0-6dff251fcfdb")
 		(property "Reference" "D305"
-			(at 132.08 129.54 90)
+			(at 129.032 131.318 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4157,8 +4209,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "ESD 5V"
-			(at 132.08 132.08 90)
+		(property "Value" "PESD5V0S2BT"
+			(at 129.032 133.604 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4166,8 +4218,8 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_0402_1005Metric"
-			(at 129.54 130.81 0)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+			(at 132.08 134.62 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4176,7 +4228,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 129.54 130.81 0)
+			(at 132.08 134.62 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4184,8 +4236,8 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Bidirectional transient-voltage-suppression diode"
-			(at 129.54 130.81 0)
+		(property "Description" "Bidirectional dual transient-voltage-suppression diode, center on pin 3"
+			(at 132.08 134.62 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4193,8 +4245,8 @@
 				(hide yes)
 			)
 		)
-		(property "Notes" "TPD1E01B04 (bidirectional ESD); footprint placeholder"
-			(at 129.54 130.81 0)
+		(property "Notes" "Nexperia PESD5V0S2BT,215: dual bidirectional 5 V ESD, SOT-23 (pin 3 = GND)"
+			(at 132.08 134.62 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4208,88 +4260,13 @@
 		(pin "2"
 			(uuid "219477b9-dbe0-52c0-8963-afcc5685a730")
 		)
+		(pin "3"
+			(uuid "402994cc-e72a-549c-94be-705834587123")
+		)
 		(instances
 			(project "pcb"
 				(path "/8755d74b-29c3-5630-b362-fd719bed6c4c/0b40470e-1fd1-58f5-bd96-b1e4325c5310"
 					(reference "D305")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:D_TVS")
-		(at 129.54 146.05 270)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "38cf440d-a2ae-5d0e-9bf4-0af108c1cab8")
-		(property "Reference" "D306"
-			(at 132.08 144.78 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "ESD 5V"
-			(at 132.08 147.32 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Diode_SMD:D_0402_1005Metric"
-			(at 129.54 146.05 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 129.54 146.05 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Bidirectional transient-voltage-suppression diode"
-			(at 129.54 146.05 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Notes" "TPD1E01B04 (bidirectional ESD); footprint placeholder"
-			(at 129.54 146.05 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "3c22ecf2-ec8d-54b8-87ac-cd35c1a24f9d")
-		)
-		(pin "2"
-			(uuid "103fff1a-79ba-5e8e-a74d-fc01dde25ad3")
-		)
-		(instances
-			(project "pcb"
-				(path "/8755d74b-29c3-5630-b362-fd719bed6c4c/0b40470e-1fd1-58f5-bd96-b1e4325c5310"
-					(reference "D306")
 					(unit 1)
 				)
 			)
@@ -4364,7 +4341,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 129.54 134.62 0)
+		(at 135.89 134.62 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -4372,7 +4349,7 @@
 		(dnp no)
 		(uuid "d5e0c3c7-5f82-501c-a930-7fe6c8df1aea")
 		(property "Reference" "#PWR4008"
-			(at 129.54 140.97 0)
+			(at 135.89 140.97 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4381,7 +4358,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 129.54 138.43 0)
+			(at 135.89 138.43 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4390,7 +4367,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 129.54 134.62 0)
+			(at 135.89 134.62 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4399,7 +4376,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 129.54 134.62 0)
+			(at 135.89 134.62 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4408,7 +4385,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 129.54 134.62 0)
+			(at 135.89 134.62 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4700,72 +4677,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 129.54 149.86 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "0bf2341d-63dc-51e8-9e55-afe503fb3ff7")
-		(property "Reference" "#PWR4010"
-			(at 129.54 156.21 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 129.54 153.67 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Footprint" ""
-			(at 129.54 149.86 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 129.54 149.86 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 129.54 149.86 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "9f2518e7-0181-5228-84d9-620b35e8166e")
-		)
-		(instances
-			(project "pcb"
-				(path "/8755d74b-29c3-5630-b362-fd719bed6c4c/0b40470e-1fd1-58f5-bd96-b1e4325c5310"
-					(reference "#PWR4010")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:R")
 		(at 160.02 154.94 90)
 		(unit 1)
@@ -4909,8 +4820,8 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "04cc53a5-f92d-58d5-8e14-6971b23d2a43")
-		(property "Reference" "#PWR4011"
+		(uuid "0bf2341d-63dc-51e8-9e55-afe503fb3ff7")
+		(property "Reference" "#PWR4010"
 			(at 170.18 171.45 0)
 			(effects
 				(font
@@ -4956,12 +4867,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "33f3afed-7310-5a3f-b6bf-8b78fd127365")
+			(uuid "9f2518e7-0181-5228-84d9-620b35e8166e")
 		)
 		(instances
 			(project "pcb"
 				(path "/8755d74b-29c3-5630-b362-fd719bed6c4c/0b40470e-1fd1-58f5-bd96-b1e4325c5310"
-					(reference "#PWR4011")
+					(reference "#PWR4010")
 					(unit 1)
 				)
 			)
@@ -4975,8 +4886,8 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "28538ff4-29a2-5dff-ae36-c0c636d6d7ac")
-		(property "Reference" "#PWR4012"
+		(uuid "04cc53a5-f92d-58d5-8e14-6971b23d2a43")
+		(property "Reference" "#PWR4011"
 			(at 124.46 173.99 0)
 			(effects
 				(font
@@ -5022,12 +4933,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "781c2196-ec9b-57dc-a1b8-20649959bf0a")
+			(uuid "33f3afed-7310-5a3f-b6bf-8b78fd127365")
 		)
 		(instances
 			(project "pcb"
 				(path "/8755d74b-29c3-5630-b362-fd719bed6c4c/0b40470e-1fd1-58f5-bd96-b1e4325c5310"
-					(reference "#PWR4012")
+					(reference "#PWR4011")
 					(unit 1)
 				)
 			)
@@ -5041,8 +4952,8 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "802121c2-58d7-5776-8205-784881ad62ba")
-		(property "Reference" "#PWR4013"
+		(uuid "28538ff4-29a2-5dff-ae36-c0c636d6d7ac")
+		(property "Reference" "#PWR4012"
 			(at 124.46 189.23 0)
 			(effects
 				(font
@@ -5087,12 +4998,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "3fa3d7ab-0149-50bb-9f32-fc549b2e16eb")
+			(uuid "781c2196-ec9b-57dc-a1b8-20649959bf0a")
 		)
 		(instances
 			(project "pcb"
 				(path "/8755d74b-29c3-5630-b362-fd719bed6c4c/0b40470e-1fd1-58f5-bd96-b1e4325c5310"
-					(reference "#PWR4013")
+					(reference "#PWR4012")
 					(unit 1)
 				)
 			)
@@ -5189,24 +5100,24 @@
 	(wire
 		(pts
 			(xy 116.84 127)
-			(xy 129.54 127)
+			(xy 132.08 127)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "9c0ceed3-ed3b-5d4e-a8c1-b4a9d55185d0")
+		(uuid "93aa5ba3-20c1-53c0-a33d-41e41948abe6")
 	)
 	(wire
 		(pts
 			(xy 116.84 142.24)
-			(xy 129.54 142.24)
+			(xy 132.08 142.24)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "807aa266-94c7-58a8-9da3-dcfb7e0b9d6d")
+		(uuid "5f08a57b-9fd1-5343-b41d-8c445119d4e6")
 	)
 	(wire
 		(pts
@@ -5232,25 +5143,47 @@
 	)
 	(wire
 		(pts
-			(xy 129.54 127)
+			(xy 132.08 125.73)
+			(xy 132.08 127)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "97329728-7e02-5297-9494-df106db3e713")
+	)
+	(wire
+		(pts
+			(xy 132.08 127)
 			(xy 144.78 127)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "c8564339-25df-5354-9f23-58bc017def82")
+		(uuid "63796a95-ca84-5cc9-8e27-4b3dc6eba200")
 	)
 	(wire
 		(pts
-			(xy 129.54 142.24)
+			(xy 132.08 142.24)
+			(xy 132.08 143.51)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b59f98f9-6a1d-5a56-b3e4-ae652607012a")
+	)
+	(wire
+		(pts
+			(xy 132.08 142.24)
 			(xy 144.78 142.24)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "502d396d-e7a5-5b96-99e3-52d507b82d39")
+		(uuid "89413817-b758-57de-b25b-e9cb67520106")
 	)
 	(wire
 		(pts
@@ -5409,13 +5342,13 @@
 	(wire
 		(pts
 			(xy 165.1 83.82)
-			(xy 180.34 83.82)
+			(xy 187.96 83.82)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "a30ebedb-c012-5fae-854b-699d08050c51")
+		(uuid "99f8b1dc-2a16-55ba-ab87-0f44712edaf7")
 	)
 	(wire
 		(pts
@@ -5475,13 +5408,13 @@
 	(wire
 		(pts
 			(xy 180.34 66.04)
-			(xy 180.34 71.12)
+			(xy 180.34 76.2)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "3e361954-7c79-57a7-872e-916ee0cec87e")
+		(uuid "e992d6ca-9046-5b05-ace5-9a6de9cf4c89")
 	)
 	(wire
 		(pts
@@ -5496,36 +5429,36 @@
 	)
 	(wire
 		(pts
-			(xy 180.34 78.74)
-			(xy 180.34 83.82)
+			(xy 187.96 81.28)
+			(xy 187.96 83.82)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "aef50d7b-70e8-5956-9c52-ff8163753756")
+		(uuid "6acaa773-89c6-5c9a-8c64-3e76db23e590")
 	)
 	(wire
 		(pts
-			(xy 180.34 83.82)
-			(xy 195.58 83.82)
+			(xy 187.96 83.82)
+			(xy 203.2 83.82)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "0ba92019-112c-50f7-aa6a-2bb54ed30fff")
+		(uuid "eccd9257-e0cc-50ee-a53e-679d57a34733")
 	)
 	(wire
 		(pts
 			(xy 195.58 66.04)
-			(xy 195.58 71.12)
+			(xy 195.58 76.2)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "ce198e4c-d061-5148-a735-0812f33e8261")
+		(uuid "84b199df-4b11-5db6-b6c6-d51b4567e209")
 	)
 	(wire
 		(pts
@@ -5537,28 +5470,6 @@
 			(type default)
 		)
 		(uuid "fc181259-0376-529f-befa-23df089513f6")
-	)
-	(wire
-		(pts
-			(xy 195.58 78.74)
-			(xy 195.58 83.82)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "bd54a2c6-031e-51a5-9b32-e49397448a29")
-	)
-	(wire
-		(pts
-			(xy 195.58 83.82)
-			(xy 203.2 83.82)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c4ba6e1a-8af1-517e-918f-d349c45f0007")
 	)
 	(wire
 		(pts
@@ -5795,16 +5706,16 @@
 		(uuid "67d2fcfd-2b40-565f-bb4a-1debebd40e5a")
 	)
 	(junction
-		(at 129.54 127)
+		(at 132.08 127)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "607ef9d9-8666-511b-991b-931cf80a6e41")
+		(uuid "410ed8d0-f9e0-525e-b75e-69174be1e956")
 	)
 	(junction
-		(at 129.54 142.24)
+		(at 132.08 142.24)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "bd0ac831-ebd6-5d03-b98e-96ed563a74c0")
+		(uuid "ff11423c-fdd1-504a-bb46-64a54dc0e0a7")
 	)
 	(junction
 		(at 144.78 127)
@@ -5855,22 +5766,16 @@
 		(uuid "5dfd4dfc-5f7e-5266-99a2-fb1661816252")
 	)
 	(junction
-		(at 180.34 83.82)
+		(at 187.96 83.82)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "1f8c202e-be9e-59fc-988a-060f614f8672")
+		(uuid "8509e6dd-878d-5728-aefa-f636ec3ff2f7")
 	)
 	(junction
 		(at 195.58 66.04)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "f7b5e39a-e608-5abd-a8fb-69929cb808fd")
-	)
-	(junction
-		(at 195.58 83.82)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "29f12345-cb9e-5ea0-be5a-34c89e50069a")
 	)
 	(junction
 		(at 203.2 83.82)
