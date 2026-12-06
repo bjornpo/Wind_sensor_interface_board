@@ -36,6 +36,9 @@ Alle beregninger ligger som skript i [`calc/`](../calc), se vedlegg A.
   brukes. Analogdelen står rett under loddepunktene, og hele banken står samlet i én blokk
   under den. Bucken er lagt om etter databladet. Se 12.
 - **Feilkobling** dimensjoneres nå for ≤ 24 V, og bare kortvarig.
+- **Kommunikasjonsspesifikasjon** i [kommunikasjon.md](kommunikasjon.md): SDI-12-kommandoer,
+  verdiliste, statusbyte og Modbus-registerkart. Kortet avgjør ikke lenger «stille»; det gjør
+  loggeren ut fra middelhastigheten. Se 2 og 11.
 
 **Endret i versjon 0.7 (skjema rev 0.4):**
 
@@ -271,7 +274,7 @@ ikke endret i 2023/2024-oppdateringene, men dette bør bekreftes mot endelig utg
 | Retningsmiddel | Vedlegg 1.A: «Averages computed over Cartesian components». §5.8.1: forskjellene er «very small» | Kartesisk middel (enhetsvektor). Vektormiddel kan leveres i tillegg |
 | Usikkerhet | Hastighet 0,5 m/s under 5 m/s og 10 % over. Retning 5°. Kast 10 %. Distansekonstant 2–5 m (05103: 2,7 m ✓) | Elektronikken bidrar med langt mindre enn dette, se kapittel 4 og 5 |
 | Oppløsning | Hastighet 0,5 m/s, retning 1°, kast 0,1 m/s | Vi leverer 0,01 m/s og 0,1° (formatet), med reell oppløsning som over |
-| Stille | §5.1.2: «Calm» når middelvinden er under 1 kt. Retningen kodes da 00 | Terskelen er konfigurerbar. Propellens egen terskel er 1,0 m/s |
+| Stille | §5.1.2: «Calm» når middelvinden er under 1 kt. Retningen kodes da 00 | Loggeren avgjør stille ut fra middelhastigheten. Kortet leverer retning også i svak vind. Propellens egen terskel er 1,0 m/s |
 | Variabel vind | §5.1.1: variasjon på 60–180° med fart under 1,5 m/s, eller variasjon over 180° | Rapporteres som min/maks-retning eller flagg (valgfritt) |
 | Diskontinuitet | Luftfartsregel (ICAO/METAR), ikke i kapittel 5 | Valgfritt firmwareflagg. Ikke del av første versjon |
 
@@ -522,7 +525,8 @@ Wiperen flyter i dødsonen. Vi gjør som Young og klemmer signalet til eksitasjo
 
 - **Skala.** Fullt utslag tilsvarer 355°.
 - **Nordoffset.** Offset kan konfigureres via Modbus-register og SDI-12 X-kommando. Vanen
-  kan da rettes inn i programvaren i stedet for ved å vri på sokkelen.
+  kan da rettes inn i programvaren i stedet for ved å vri på sokkelen. Se
+  [kommunikasjon.md](kommunikasjon.md), kapittel 4 og 5.
 - **Slitasje.** Et slitt potmeter gir støy. Firmware kan bruke median eller
   plausibilitetstest over 3 sampler, og flagge sprang som er større enn mekanisk mulig.
 - **Feildeteksjon.**
@@ -596,7 +600,9 @@ stå på hele tiden.
   mottakeren ikke plukker opp støy. 10 kΩ er valgt framfor 1 kΩ fordi den nesten ikke
   belaster masterens bias. 32 slike noder gir ≈310 Ω parallelt.
 
-**Firmware:** 19200 8E1 og adresse 1, begge konfigurerbare.
+**Firmware:** 19200 8E1 og adresse 1. Adresse og baud (4800–115 200) kan endres, paritet er
+fast. MAX3471 er bare spesifisert til 64 kbit/s, så 115 200 baud krever en annen transceiver.
+Se [kommunikasjon.md](kommunikasjon.md).
 
 ### 6.3 SDI-12 (spesifikasjon v1.4)
 
@@ -1076,8 +1082,8 @@ MLCC-bank, er enkel og vanlig. Det kritiske er dimensjonering og lekkasje, ikke 
   - Ved VDD < ≈1,9 V går den i en definert tilstand før BOR-reset.
 - **Test og feilsøking.** TP103 (V_BANK) og 0 Ω-lenken R107 for strømmåling er beholdt.
 - **Rapport til loggeren:**
-  - flagget «lav bank»,
-  - tid siden siste kaldstart.
+  - 2-min og 10-min snitt mangler (statusbit) når banken har gått tom,
+  - driftstid siden oppstart.
 
   Bankspenning og fallhastighet er ikke lenger tilgjengelig.
 
@@ -1476,19 +1482,25 @@ Med MCU-en på 16–56 MHz tar det noen få ms, så energi spiller ingen rolle h
   σθ = arcsin(ε)·(1 + 0,1547·ε³) med ε = √(1 − (S̄² + C̄²)).
 - **Standardavvik for hastighet:** regnes på 1-s verdier, slik at kvantiseringsstøyen fra
   0,25-s verdier ikke blåser opp σ.
-- **Stille:** retningen markeres som ugyldig når middelhastigheten er under terskel.
-  Se kapittel 2.
+- **Stille:** avgjøres av loggeren. Kortet leverer retning også i svak vind. Se kapittel 2.
 - **Datatilgjengelighet:** antall gyldige sampler og prosent. Dekker kaldstart, tom bank og
   potmeterfeil.
-- **Status:** bankspenning, intern temperatur, oppetid, kaldstartflagg og firmwareversjon.
+- **Status og diagnose:** statusbyte, intern temperatur, driftstid, rå potmeterverdi og
+  propellfrekvens. Lull og kastretning rapporteres ikke i første versjon. Se
+  [kommunikasjon.md](kommunikasjon.md).
+- **Varsel om sensorfeil:** ut fra standardavvikene over 10 min. Retningen varierer mens
+  hastigheten står stille gir WS_WARN. Hastigheten varierer mens retningen står stille gir
+  WD_WARN. Står begge stille, er det vindstille.
 
 ### 11.4 Kommunikasjon
 
+Kommandoer, verdiliste, skalering og registerkart står i [kommunikasjon.md](kommunikasjon.md).
+
 - **Begge grensesnittene er aktive samtidig.** Det trengs ikke noe brukervalg: kortet
-  svarer på det grensesnittet forespørselen kom på. Valgt protokoll og adresse lagres i
-  flash, og en eventuell «lås til protokoll» er bare en konfigurasjonsopsjon.
+  svarer på det grensesnittet forespørselen kom på. Adressene lagres i EEPROM.
 - **Modbus RTU:**
-  - Standard 19200 8E1 og adresse 1, som Modbus-spesifikasjonen anbefaler. Konfigurerbart.
+  - Standard 19200 8E1 og adresse 1, som Modbus-spesifikasjonen anbefaler. Adresse og baud
+    kan endres, paritet er fast.
   - RS-485 ligger på LPUART1, som vekker fra Stop på startbit.
   - Rammeslutt (3,5 tegn) finnes med IDLE og en timer.
   - DE styres i hardware hvis LPUART-en støtter det, ellers med GPIO.
@@ -1496,8 +1508,9 @@ Med MCU-en på 16–56 MHz tar det noen få ms, så energi spiller ingen rolle h
 - **SDI-12:**
   - 1200 baud 7E1, invertert logikk (USART TXINV/RXINV).
   - Break oppdages som rammefeil eller break-tegn, eventuelt med EXTI og timer.
-  - Data er alltid klare. aM! svarer derfor «a000n», og aR0!–aR9! (kontinuerlig) kan brukes
-    direkte.
+  - Data er nesten alltid klare. aM! svarer derfor «a0009». De første 3 s etter start svarer
+    den med antall sekunder som gjenstår (1–3), og sender service request når 3-s snittet er
+    klart.
   - Konfigurasjon gjøres med X-kommandoer.
 
 ---
@@ -1624,7 +1637,7 @@ Koordinatene er i mm fra øvre venstre hjørne, sett forfra (fra siden med rekke
 | 5 | **Spoleamplitude** | ≈16 V p-p ved 100 m/s er forventet | Mål med anemometerdrift 18802 opp til 15 000 rpm |
 | 6 | **Komparator: falske pulser ved stille vær** | 17 mV fast hysterese | Propell låst, CPU- og UART-aktivitet, EFT og RF på kabelen: telleren skal stå stille. Footprint for ekstra hysterese |
 | 7 | **RS-485 med MAX3471** | Ikke feiltålende i seg selv. Enkeltkilde. VIN på A/B brenner R408/R409 | Test surge og ESD med 10 Ω (pulsfast 0603) + SM712. Trengs feiltoleranse: TBU, eller THVD2410V hvis kontinuerlig drift ikke trengs |
-| 8 | **Vekking fra Stop på LPUART1** | Første byte i en Modbus-ramme må ikke gå tapt | Test ved 9600, 19 200 og 38 400 baud. Reserve er (LP-)Sleep ved kontinuerlig VIN |
+| 8 | **Vekking fra Stop på LPUART1** | Første byte i en Modbus-ramme må ikke gå tapt | Test ved alle baudrater (4800–115 200). Ved 115 200 er én bit (8,7 µs) kortere enn vekketiden (≈12 µs), og MAX3471 er bare spesifisert til 64 kbit/s. Reserve er (LP-)Sleep ved kontinuerlig VIN |
 | 9 | **ADC-booster ved VDDA < 2,4 V** | ≤ 250 µA og ≤ 240 µs per måling | Mål. Test nøyaktighet med og uten booster |
 | 10 | **LSE-oppstart ved −40 °C** | Margin ≈7 ved medium-low (ST krever ≥ 5) | ABS07-120 (6 pF). Start på high, så medium-low. Test i fryser, se 8.7 |
 | 11 | **CCR-en (D105, NSI45020A i SOD-123)** | 45 V maks mot ≈45 V TVS-klemming. 0,54 W kontinuerlig hvis banken kortsluttes, som SOD-123 ikke tåler ved 65 °C | Mest mulig kobber. Surgetest med tom og full bank. Mål temperatur ved kaldstart. NSIC2020JBT3G (SMB, 120 V) er reserven, men krever større puter |
