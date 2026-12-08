@@ -1,0 +1,3 @@
+# Build output (firmware and PC tests)
+build/
+WindBoard/build/

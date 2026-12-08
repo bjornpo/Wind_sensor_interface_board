@@ -1,6 +1,6 @@
 # Kommunikasjon: SDI-12 og Modbus RTU
 
-Versjon 0.3 · 2026-12-06 · utkast
+Versjon 0.4 · 2026-12-08 · utkast
 
 Punkter merket **(usikker)** er forklart i kapittel 6.
 
@@ -90,7 +90,7 @@ aldri.
 |---|---|---|
 | `?!` | `a` | Adressespørring (bare én sensor på bussen) |
 | `a!` | `a` | Bekreft aktiv |
-| `aI!` | `a14VVVVVVVVMMMMMMfff…` | Identifikasjon **(usikker)** |
+| `aI!` | `a14VVVVVVVVMMMMMMfffSSSSSSSS` | Identifikasjon. Leverandør V og modell M er **(usikker)** |
 | `aAb!` | `b` | Ny SDI-12-adresse `b` |
 | `aM!`, `aMC!` | `attt4` | Måling Nr 1–4. `aMC!` gir CRC i svarene |
 | `aM1!`, `aMC1!` | `a0007` | Måling Nr 5–11 |
@@ -104,8 +104,11 @@ aldri.
 | `aXM+ddd+b!` | `a+ddd+b` | Sett Modbus-adresse (1–247) og baudkode (kapittel 5) |
 
 - **Ventetid (ttt) for aM!.** Svaret er normalt `a0004`: data er klare med en gang.
-  - De første 3 s etter start svarer kortet med sekundene som gjenstår, for eksempel `a0024`.
-  - Når 3-s snittet er klart, sender kortet service request (`a`).
+  - Etter start svarer kortet med sekundene som gjenstår til 3-s snittet er klart, for
+    eksempel `a0024`. Krystallen (LSE) må starte først, så ttt kan bli opptil 8 s (`a0084`).
+  - Når 3-s snittet er klart, sender kortet service request (`a`). Det kan komme før ttt.
+- **Serienummeret (S) i aI!** er 8 heksadesimale tegn, regnet fra MCU-ens unike ID. Det er
+  fast for hvert kort.
 - **aM1! og aM2! venter aldri.** Snitt som mangler, leveres som `+999.9`.
 - **`aXD+nnn.n!` svarer `+999.9`** hvis offset ikke kan settes.
 - Alle svar slutter med `<CR><LF>`. Det er utelatt i eksemplene.
@@ -158,12 +161,17 @@ aldri.
   303 innen 30 s.
   - Låsen lukkes etter én skriving.
   - Ny adresse og baud gjelder etter at svaret er sendt.
+- **Øyeblikksbilde.** Måleverdiene (0–27, 100–113) leses fra et fryst bilde. Nytt bilde tas
+  når en forespørsel leser register 0 eller 100, eller når bildet er eldre enn 5 s. Les derfor
+  blokken fra register 0 eller 100, så kommer alle delene fra samme bilde.
+- **Adresse 0 (kringkasting) ignoreres.** Kortet svarer ikke og utfører ingenting.
 
 | Unntak | Når |
 |---|---|
-| 02 | Adresse utenfor kartet |
+| 01 | Ukjent funksjonskode (alt annet enn 03, 04, 06 og 16) |
+| 02 | Register som ikke finnes i kartet, også om bare en del av området mangler |
 | 03 | Ugyldig verdi, eller skriving til 301–303 uten opplåsing |
-| 06 | Måleverdier (0–27, 100–113) lest de første 3 s etter start. Spør igjen |
+| 06 | Måleverdier (0–27, 100–113) lest før 3-s snittet er klart, 3–8 s etter start. Spør igjen |
 
 ```text
 Les Nr 1–4 som float (4,32 m/s, 213,5°, 21,4 °C, status 0):
@@ -174,7 +182,7 @@ Les Nr 1–4 som heltall (432, 2135, 214, 0):
 ->  01 03 00 64 00 04 05 D6
 <-  01 03 08 01 B0 08 57 00 D6 00 00 70 AC
 
-Samme, de første 3 s etter start:
+Samme, før 3-s snittet er klart etter start:
 <-  01 83 06 C1 32
 
 Les testflyttallet (123,456):
@@ -189,12 +197,11 @@ Sett adresse 5:
 ## 6. Åpne punkter
 
 - **57 600 og 115 200 baud.**
-  - MAX3471 er bare spesifisert til 64 kbit/s, så 115 200 er utenfor databladet.
-  - LPUART1 bruker ≈12 µs på å vekke MCU-en fra Stop. Ved 115 200 baud er én bit 8,7 µs, så
-    første byte i rammen kan gå tapt. Ved 57 600 baud (17 µs per bit) må det testes.
-  - 115 200 krever derfor en annen transceiver, og at MCU-en ikke står i Stop mens den venter.
+  - MAX3471 er bare spesifisert til 64 kbit/s, så 115 200 er utenfor databladet og krever en
+    annen transceiver. 57 600 må testes med lang kabel.
+  - MCU-en står i Sleep så lenge VIN er der, så vekketiden fra Stop begrenser ikke baudraten.
 - **Grensene for WS_WARN og WD_WARN** settes ved test. En vane som står i dødsonen i
   10 min, kan gi WD_WARN, men det er lite sannsynlig med vanlig turbulens.
-- **aI!:** leverandør (8 tegn), modell (6 tegn) og serienummer er ikke bestemt.
+- **aI!:** leverandør (8 tegn) og modell (6 tegn) er ikke bestemt.
 - **SDI-12 v1.4:** grensen på 35 tegn per aD-svar bør sjekkes mot spesifikasjonen. Lengste
   svar her er 26 tegn.

@@ -39,6 +39,15 @@ Alle beregninger ligger som skript i [`calc/`](../calc), se vedlegg A.
 - **Kommunikasjonsspesifikasjon** i [kommunikasjon.md](kommunikasjon.md): SDI-12-kommandoer,
   verdiliste, statusbyte og Modbus-registerkart. Kortet avgjør ikke lenger «stille»; det gjør
   loggeren ut fra middelhastigheten. Se 2 og 11.
+- **Fastvarebeskrivelse** i [firmware.md](firmware.md) (utkast): klokker, pinner, sampling,
+  ringbuffere, øyeblikksbilde ved avspørring, VIN-håndtering og trinn. Statistikken regnes nå
+  fra et fryst bilde ved hver avspørring. Se 11.
+  - **Med VIN står MCU-en i Sleep**, ikke Stop. Det er enklest og virker ved alle baudrater.
+    Inngangsstrømmen blir ≈70–100 µA (usikker) mot ≈27 µA. Stop er reserve. Se 3, 6.2, 6.4
+    og 9.2.
+  - **Watchdog (IWDG) alltid på**, ≈0,4 µA (usikker). Se 9.1.
+  - Modbus-unntak 01 og 02, adresse 0 ignoreres, serienummer i aI! og ttt opptil 8 s etter
+    kaldstart. Se [kommunikasjon.md](kommunikasjon.md) v0.4.
 
 **Endret i versjon 0.7 (skjema rev 0.4):**
 
@@ -153,7 +162,7 @@ Alle beregninger ligger som skript i [`calc/`](../calc), se vedlegg A.
 | **Front-end** | Ekstern nanopower-komparator TLV3691 (75 nA, 17 mV hysterese), med utgang til LPTIM1. Spolen forspennes til midtspenning, og det er differensiell klemming og RC-filter foran. Uavhengig av MCU-valget. Spolen kan gi ≈16 V p-p ved 100 m/s. |
 | **Vindretning** | Pulset eksitasjon (≈60 µs), ratiometrisk måling på to ADC-kanaler og forlading for dødsonen. 1 Hz (WMO-praksis). |
 | **Grensesnitt** | RS-485/Modbus via MAX3471 med 10 Ω og TVS (uten bias og terminering), på LPUART1 slik at den vekker MCU-en fra Stop. SDI-12 etter vedlegg A i spesifikasjonen. Begge lytter samtidig, så brukeren slipper å velge. |
-| **Strømforbruk** | Ved 25 °C ≈1,2 µA. Ved 65 °C: ≈2,3 µA typ og ≈4,6 µA maks med STM32L07x, og ≈4,3 / 10,5 µA med STM32U073. **Kontinuerlig VIN: ≈27 µA totalt (≈0,65 mW ved 24 V)**, godt under 1 mA. |
+| **Strømforbruk** | Ved 25 °C ≈1,2 µA. Ved 65 °C: ≈2,3 µA typ og ≈4,6 µA maks med STM32L07x, og ≈4,3 / 10,5 µA med STM32U073. **Kontinuerlig VIN: ≈70–100 µA totalt med MCU-en i Sleep (usikker, ≈2 mW ved 24 V)**, godt under 1 mA. Med Stop mellom rammene (reserve) ≈27 µA. |
 | **Forsyning** | VIN 9–28 V (virker fra ≈7,6 V) med toveis TVS (standoff 28 V) foran polaritetsdioden. Konstantstrømdiode (20 mA), LDO på 6,62 V og lavlekkasjediode lader banken til ≈6,2 V (TPS62842 tåler 6,5 V nominelt). Toppstrømmen fra loggeren er ≤ 23 mA. Tom → full tar ≈0,35 s og påfyll ≈0,02 s ved alle VIN fra 9 til 28 V. En komparator på V_COMM (VIN_DET) melder fra når VIN_P faller under ≈6,65 V, og vekker MCU-en med en gang VIN kommer. |
 | **Jord og lyn** | GND bindes til EARTH ved klemmen, og alle linjer klemmes med TVS til samme punkt. Skjermen jordes i begge ender, og loggeren bør ha overspenningsvern. R115 kan tas ut for å teste med flytende GND. |
 | **Energilager** | **30 × 47 µF/16 V X5R 1210 ved 6,2 V** gir med STM32L07x ≈96 min ved 25 °C, ≈44 min ved 65 °C typ og ≈14 min i maks-hjørnet. Med U073 er tallene 95 / 25 / 7 min. Det tar ≈500 mm² på baksiden. Målt lekkasje er ≈10× lavere enn antatt i v0.1. |
@@ -248,7 +257,7 @@ kortet trenger nøyaktig dette: VIN, GND, RS-485 A, RS-485 B, SDI-12 DATA og skj
 |---|---|---|
 | Temperatur, elektronikk | −40 … +65 °C (endret fra +80 °C) | Varm ende styrer fortsatt energibudsjettet |
 | Ekstern forsyning | 9–28 V, enten ≈3 s hvert 10. minutt eller kontinuerlig | 24 V batteribank (maks 28 V) skal fungere |
-| Strøm ved kontinuerlig VIN | ≤ 1 mA, helst mye lavere | Forslaget gir ≈20 µA (kapittel 9) |
+| Strøm ved kontinuerlig VIN | ≤ 1 mA, helst mye lavere | ≈70–100 µA med MCU-en i Sleep (valgt), ≈27 µA med Stop (reserve). Se 9.2 |
 | Drift uten strøm | ≥15 min (krav), anbefaler ≥30 min | 30 min tåler én tapt avspørring |
 | Middelstrøm ved sampling | ≤10 µA (krav), mål < 3 µA ved 25 °C | Lavere strøm gir mindre bank |
 | Grensesnitt | RS-485/Modbus RTU og SDI-12 | Begge lytter samtidig. Ingen brukervalg |
@@ -310,7 +319,7 @@ Driftsmoduser:
 |---|---|
 | **Sampling** (uten VIN) | MCU står i Stop (L0) eller Stop 2 (U0). TLV3691 og LPTIM1 teller propellpulser uten CPU. RTC vekker MCU-en hvert 0,25 s. Den leser telleren og lagrer ett byte i ringbufferen. Hvert sekund måles i tillegg potmeteret, og hvert minutt VDD (VREFINT). |
 | **Avspørring** (VIN kortvarig) | V_COMM kommer opp, og VIN-deteksjon gir EXTI-avbrudd. MCU-en regner ut WMO-statistikk (godt under 50 ms). Begge grensesnittene lytter. Laderen fyller banken (≈0,02 s). |
-| **Kontinuerlig VIN** | Laderen holder banken full, og MCU-en står likevel i Stop og sampler som normalt. RS-485 vekker MCU-en via LPUART1 på startbit, og et SDI-12-break vekker via EXTI. Inngangsstrømmen er ≈20 µA. |
+| **Kontinuerlig VIN** | Laderen holder banken full. MCU-en står i Sleep med begge UART-ene på og sampler som normalt. Inngangsstrømmen er ≈70–100 µA (usikker). Reserve: Stop mellom rammene, der LPUART1 vekker på startbit og et SDI-12-break vekker via EXTI (≈27 µA). |
 | **Kaldstart** (tom bank) | Banken når 2 V på ≈0,1 s, slik at bucken og MCU-en starter. Full bank er nådd etter ≈0,3 s (30 stk, 25 mA). Kortet svarer, men rapporterer «ingen gyldige data» til bufferen har nok data. |
 | **For lang pause** | Når banken faller under ≈2 V, slutter bucken å regulere og MCU-en går i BOR-reset. Data går tapt, og neste avspørring blir en kaldstart. Før dette markerer firmware data som «lav bank» ut fra VDD målt med VREFINT. |
 
@@ -587,8 +596,10 @@ stå på hele tiden.
   Med HSI16 som kjerneklokke vekker LPUART1 på startbit og tar imot første byte. Vekketiden
   er ≈12 µs, mot 52 µs bittid ved 19 200 baud.
 - **Rammeslutt.** LPUART har ikke «receiver timeout», så 3,5 tegn finnes med IDLE og en timer.
-- **Alternativ ved kontinuerlig VIN.** MCU-en kan i stedet ligge i (LP-)Sleep med USART1
-  (≈50–300 µA). Det er fortsatt under 1 mA, men ≈10× mer.
+- **Valgt med VIN: Sleep.** MCU-en står i Sleep så lenge VIN er der og tar imot med DMA og
+  IDLE. Det er enklest og virker ved alle baudrater. MCU-en trekker ≈0,1–0,2 mA (usikker),
+  som gir ≈70–100 µA på VIN, godt under 1 mA. Stop mellom rammene med vekking på startbit er
+  reserve (≈27 µA). Se [firmware.md](firmware.md), kapittel 8.
 
 **Terminering og failsafe (rev 0.2):**
 
@@ -724,7 +735,8 @@ VIN_P med en referanse fra V_COMM. Utgangen er push-pull og deles ned til ≈2,0
 - **Firmware.** EXTI på PA0, begge flanker.
   - Stigende flanke: slå på VIO_COMM, UART-ene og RS-485-mottakeren, og svar på avspørringen.
   - Fallende flanke: slå av kommunikasjonsdelen og gå over til bankdrift.
-  - Gå i Stop etter hver transaksjon, uansett VIN.
+  - Stå i Sleep så lenge VIN er der, og i Stop uten VIN. Se [firmware.md](firmware.md),
+    kapittel 8.
 
 ---
 
@@ -1326,6 +1338,9 @@ laveste nivå. Det koster anslagsvis under 0,1 µA og gir god margin for kald op
 | **Sum 1,8 V-skinne, STM32L07x (BOR av)** | 1,21 µA | 1,77 µA | 2,27 µA | 4,57 µA |
 | Fra bank: TPS62840 Iq + diode | 60 nA | 104 nA | 145 nA | 458 nA |
 
+Watchdogen (IWDG med LSI) er ikke med i tabellen. Den er alltid på og legger til ≈0,4 µA
+(usikker). Se [firmware.md](firmware.md), kapittel 10.
+
 ### 9.2 Kontinuerlig VIN (inngangsstrøm, typ)
 
 | Post | 25 °C | 65 °C |
@@ -1345,6 +1360,11 @@ direkte på VIN_P. Resten går gjennom lineære LDO-er og er nesten uavhengig av
 ville summen blitt ≈1,8 mA. Inngangsdeleren kan gjøres høyohmigere for å spare noen µA, mot mer
 følsomhet for fukt og lekkasje. Strøm under sending,
 ≈25–60 mA på en terminert buss, kommer i tillegg, men bare i millisekunder.
+
+**Tabellen gjelder MCU-en i Stop mellom rammene (reserven).** Valgt er Sleep med VIN
+([firmware.md](firmware.md), kapittel 8). MCU-en trekker da ≈0,1–0,2 mA ved 2,0 V (usikker).
+Gjennom bucken og laderen blir det ≈40–75 µA ekstra på VIN, så summen blir ≈70–100 µA. Det
+måles i trinn 5 i firmware.md.
 
 ---
 
@@ -1441,10 +1461,12 @@ se feilkoblingsmatrisen.
 
 ## 11. Firmware: virkemåte og beregninger
 
+Detaljert virkemåte står i [firmware.md](firmware.md). Dette kapitlet er grunnlaget.
+
 ### 11.1 Sampling (i Stop, uten ekstern strøm)
 
 ```text
-Hvert 0,25 s (LPTIM2 eller RTC-vekking, LSE-basert, eksakt 8192 tick):
+Hvert 0,25 s (RTC-vekking, LSE-basert, eksakt 8192 tick. L071 har bare LPTIM1):
     n = les LPTIM1_CNT                    (les to ganger til like, asynkron teller)
     spd[i] = (n - n_forrige) mod 2^16     (uint8, metter ved 255 = 100 m/s)
     hvert 4. tick: retning
@@ -1462,14 +1484,14 @@ Ringbufferen dekker minst 12–15 min, slik at statistikken alltid kan regnes ov
 | Data | Format | 15 min |
 |---|---|---|
 | Hastighet, 4 Hz | uint8 (pulser per 0,25 s) | 3,6 kB |
-| Retning, 1 Hz (eller 4 Hz) | uint16 | 1,8 kB (7,2 kB) |
-| Flagg per sekund | uint8 (gyldig, lav bank, ADC-feil) | 0,9 kB |
-| **Sum** | | **≈6–12 kB** |
+| Retning, 1 Hz | uint16 (0xFFFF = ugyldig sample, ingen egen flaggbuffer) | 1,8 kB |
+| **Sum** | | **5,4 kB** |
 
 ### 11.3 Statistikk ved avspørring
 
-Statistikken regnes når VIN dukker opp, og på nytt hvis kommandoen kommer > 1 s senere.
-Med MCU-en på 16–56 MHz tar det noen få ms, så energi spiller ingen rolle her.
+Statistikken regnes ved hver avspørring, fra et fryst øyeblikksbilde av bufferne (se
+[firmware.md](firmware.md), kapittel 6). Med MCU-en på 16 MHz tar det noen få ms, og VIN
+dekker energien.
 
 - **Middelhastighet**, 10 min og 2 min: Σ pulser / tid · 0,098. Skalart middel, som WMO krever.
 - **3-s kast (WMO):** maks over k av (C[k] − C[k−12]) / 3 s · 0,098. C er kumulativ
@@ -1501,16 +1523,16 @@ Kommandoer, verdiliste, skalering og registerkart står i [kommunikasjon.md](kom
 - **Modbus RTU:**
   - Standard 19200 8E1 og adresse 1, som Modbus-spesifikasjonen anbefaler. Adresse og baud
     kan endres, paritet er fast.
-  - RS-485 ligger på LPUART1, som vekker fra Stop på startbit.
+  - RS-485 ligger på LPUART1, som vekker fra Stop på startbit (reserven).
   - Rammeslutt (3,5 tegn) finnes med IDLE og en timer.
   - DE styres i hardware hvis LPUART-en støtter det, ellers med GPIO.
-  - Ved kontinuerlig VIN går MCU-en tilbake til Stop etter svaret.
+  - Med VIN står MCU-en i Sleep og tar imot med DMA. Stop mellom rammene er reserve.
 - **SDI-12:**
   - 1200 baud 7E1, invertert logikk (USART TXINV/RXINV).
   - Break oppdages som rammefeil eller break-tegn, eventuelt med EXTI og timer.
-  - Data er nesten alltid klare. aM! svarer derfor «a0009». De første 3 s etter start svarer
-    den med antall sekunder som gjenstår (1–3), og sender service request når 3-s snittet er
-    klart.
+  - Data er nesten alltid klare. aM! svarer derfor «a0004». Etter start svarer den med antall
+    sekunder som gjenstår (1–8, LSE må starte først), og sender service request når 3-s
+    snittet er klart.
   - Konfigurasjon gjøres med X-kommandoer.
 
 ---
@@ -1637,7 +1659,7 @@ Koordinatene er i mm fra øvre venstre hjørne, sett forfra (fra siden med rekke
 | 5 | **Spoleamplitude** | ≈16 V p-p ved 100 m/s er forventet | Mål med anemometerdrift 18802 opp til 15 000 rpm |
 | 6 | **Komparator: falske pulser ved stille vær** | 17 mV fast hysterese | Propell låst, CPU- og UART-aktivitet, EFT og RF på kabelen: telleren skal stå stille. Footprint for ekstra hysterese |
 | 7 | **RS-485 med MAX3471** | Ikke feiltålende i seg selv. Enkeltkilde. VIN på A/B brenner R408/R409 | Test surge og ESD med 10 Ω (pulsfast 0603) + SM712. Trengs feiltoleranse: TBU, eller THVD2410V hvis kontinuerlig drift ikke trengs |
-| 8 | **Vekking fra Stop på LPUART1** | Første byte i en Modbus-ramme må ikke gå tapt | Test ved alle baudrater (4800–115 200). Ved 115 200 er én bit (8,7 µs) kortere enn vekketiden (≈12 µs), og MAX3471 er bare spesifisert til 64 kbit/s. Reserve er (LP-)Sleep ved kontinuerlig VIN |
+| 8 | **Vekking fra Stop på LPUART1** | Gjelder bare reserven (Stop med VIN). Valgt er Sleep med VIN, så første byte går ikke tapt | Testes bare hvis reserven bygges. Ved 115 200 er én bit (8,7 µs) kortere enn vekketiden (≈12 µs) |
 | 9 | **ADC-booster ved VDDA < 2,4 V** | ≤ 250 µA og ≤ 240 µs per måling | Mål. Test nøyaktighet med og uten booster |
 | 10 | **LSE-oppstart ved −40 °C** | Margin ≈7 ved medium-low (ST krever ≥ 5) | ABS07-120 (6 pF). Start på high, så medium-low. Test i fryser, se 8.7 |
 | 11 | **CCR-en (D105, NSI45020A i SOD-123)** | 45 V maks mot ≈45 V TVS-klemming. 0,54 W kontinuerlig hvis banken kortsluttes, som SOD-123 ikke tåler ved 65 °C | Mest mulig kobber. Surgetest med tom og full bank. Mål temperatur ved kaldstart. NSIC2020JBT3G (SMB, 120 V) er reserven, men krever større puter |
